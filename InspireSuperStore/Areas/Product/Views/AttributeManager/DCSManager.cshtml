@@ -2,22 +2,93 @@
 @model PagesViewModel
 @{
 	Layout = "~/Views/Shared/_Layout.cshtml";
-	ViewData["Title"] = "DCS Manager";
+	ViewData["Title"] = "Master Data";
 }
 
+<style>
+	.master-header-card {
+		background: linear-gradient(135deg, #ffffff 0%, #f0fdfa 55%, #eff6ff 100%);
+		border-radius: 14px;
+		box-shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.12);
+	}
+
+	.master-hero-icon {
+		width: 48px;
+		height: 48px;
+		border-radius: 14px;
+		background: linear-gradient(135deg, #0d9488 0%, #2563eb 100%);
+		color: #ffffff;
+		box-shadow: 0 8px 18px -4px rgba(13, 148, 136, 0.45);
+	}
+
+	.btn-slug-colorful {
+		background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+		color: #ffffff !important;
+		border: none;
+		transition: transform 0.2s ease, box-shadow 0.2s ease;
+	}
+
+	.btn-slug-colorful:hover {
+		transform: translateY(-2px);
+		box-shadow: 0 8px 18px -4px rgba(16, 185, 129, 0.45) !important;
+	}
+
+	.master-main-card {
+		border-radius: 16px;
+		border: 1px solid rgba(226, 232, 240, 0.9);
+		box-shadow: 0 10px 28px -10px rgba(15, 23, 42, 0.1);
+		overflow: hidden;
+	}
+
+	.master-card-top {
+		background: linear-gradient(90deg, #0d9488 0%, #3b82f6 35%, #8b5cf6 70%, #ec4899 100%);
+		height: 4px;
+		width: 100%;
+	}
+
+	.master-tabs .nav-link {
+		border-radius: 10px 10px 0 0;
+		margin: 0 2px;
+		padding: 12px 10px;
+		color: #475569;
+		transition: all 0.2s ease;
+	}
+
+	.master-tabs .nav-link:hover {
+		background-color: rgba(59, 130, 246, 0.06);
+		color: #0f172a;
+	}
+
+	.master-tabs .nav-link.active {
+		font-weight: 700;
+		background: linear-gradient(180deg, rgba(59, 130, 246, 0.09) 0%, rgba(255, 255, 255, 0) 100%);
+	}
+
+	.tab-icon-pill {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 24px;
+		height: 24px;
+		border-radius: 7px;
+		margin-right: 6px;
+		font-size: 13px;
+	}
+</style>
+
 <!-- Page header -->
-<div class="page-header page-header-light border-bottom-0">
-	<div class="page-header-content header-elements-md-inline py-3">
+<div class="page-header page-header-light border-bottom-0 mb-3">
+	<div class="page-header-content header-elements-md-inline py-3 master-header-card px-4 mx-3 mt-3">
 		<!-- Title & Breadcrumb Section -->
 		<div class="d-flex align-items-center">
-			<div class="mr-3 rounded-circle p-2 d-flex align-items-center justify-content-center shadow-sm" style="width: 46px; height: 46px; background-color: rgba(38, 166, 154, 0.1); border: 1px solid rgba(38, 166, 154, 0.2);">
-				<i class="icon-cogs text-teal font-size-xl"></i>
+			<div class="mr-3 d-flex align-items-center justify-content-center master-hero-icon">
+				<i class="icon-cogs font-size-lg"></i>
 			</div>
 			<div>
-				<h4 class="font-weight-extrabold mb-1" style="letter-spacing: -0.5px;">DCS Manager</h4>
+				<h4 class="font-weight-bold text-dark mb-1" style="letter-spacing: -0.4px;">Master Data Hub</h4>
 				<div class="breadcrumb bg-transparent p-0 mb-0 font-size-sm">
 					<a href="/" class="breadcrumb-item text-muted"><i class="icon-home2 mr-1"></i> Home</a>
-					<span class="breadcrumb-item active font-weight-semibold text-teal-400">Master Data Configuration</span>
+					<span class="breadcrumb-item active font-weight-semibold text-teal">Attributes &amp; Catalog Setup</span>
 				</div>
 			</div>
 		</div>
@@ -26,34 +97,74 @@
 		<a href="#" class="header-elements-toggle text-default d-md-none"><i class="icon-more"></i></a>
 
 		<div class="header-elements d-none d-md-block mt-2 mt-md-0">
-			<button id="updateSlug" class="btn btn-outline-success btn-sm font-weight-semibold rounded-pill px-3 shadow-sm">
+			<button id="updateSlug" class="btn btn-slug-colorful btn-sm font-weight-semibold rounded-pill px-3 shadow-sm">
 				<i class="icon-sync mr-2"></i> Update All Slugs
 			</button>
 		</div>
 	</div>
 </div>
 <!-- /page header -->
+
 <!-- Content area -->
-<div class="content">
+<div class="content pt-2">
 
 	<!-- Modern Highlighted Tabs Navigation -->
-	<div class="card">
-		<div class="card-header header-elements-inline bg-white">
-			<h6 class="card-title font-weight-semibold text-muted">Master Data Configuration</h6>
+	<div class="card master-main-card">
+		<div class="master-card-top"></div>
+		<div class="card-header header-elements-inline bg-white py-3">
+			<div class="d-flex align-items-center">
+				<span class="badge badge-flat border-teal text-teal rounded-pill px-3 py-1 mr-2 font-weight-semibold">Catalog Setup</span>
+				<h6 class="card-title font-weight-bold text-dark mb-0">Manage Master Data &amp; Lookup Attributes</h6>
+			</div>
 		</div>
 
 		<div class="card-body pb-0">
-			<ul class="nav nav-tabs nav-tabs-highlight nav-justified">
-				<li class="nav-item"><a href="#tab-departments" class="nav-link active font-weight-semibold" data-toggle="tab"><i class="icon-office mr-2"></i> Departments</a></li>
-				<li class="nav-item"><a href="#tab-brands" class="nav-link font-weight-semibold" data-toggle="tab"><i class="icon-certificate mr-2"></i> Brands</a></li>
-				<li class="nav-item"><a href="#tab-categories" class="nav-link font-weight-semibold" data-toggle="tab"><i class="icon-tree7 mr-2"></i> Categories</a></li>
-				<li class="nav-item"><a href="#tab-subcategories" class="nav-link font-weight-semibold" data-toggle="tab"><i class="icon-git-branch mr-2"></i> Sub Categories</a></li>
-				<li class="nav-item"><a href="#tab-colors" class="nav-link font-weight-semibold" data-toggle="tab"><i class="icon-color-sampler mr-2"></i> Colors</a></li>
-				<li class="nav-item"><a href="#tab-uom" class="nav-link font-weight-semibold" data-toggle="tab"><i class="icon-ruler mr-2"></i> UOM</a></li>
-				<li class="nav-item"><a href="#tab-subuom" class="nav-link font-weight-semibold" data-toggle="tab"><i class="icon-ruler mr-2"></i> SubUOM</a></li>
-
-				<li class="nav-item"><a href="#tab-sizes" class="nav-link font-weight-semibold" data-toggle="tab"><i class="icon-versions mr-2"></i> Sizes</a></li>
-				<li class="nav-item"><a href="#tab-materials" class="nav-link font-weight-semibold" data-toggle="tab"><i class="icon-cube3 mr-2"></i> Materials</a></li>
+			<ul class="nav nav-tabs nav-tabs-highlight nav-justified master-tabs">
+				<li class="nav-item">
+					<a href="#tab-departments" class="nav-link active font-weight-semibold" data-toggle="tab">
+						<span class="tab-icon-pill" style="background: rgba(13, 148, 136, 0.14); color: #0d9488;"><i class="icon-office"></i></span> Departments
+					</a>
+				</li>
+				<li class="nav-item">
+					<a href="#tab-brands" class="nav-link font-weight-semibold" data-toggle="tab">
+						<span class="tab-icon-pill" style="background: rgba(37, 99, 235, 0.14); color: #2563eb;"><i class="icon-certificate"></i></span> Brands
+					</a>
+				</li>
+				<li class="nav-item">
+					<a href="#tab-categories" class="nav-link font-weight-semibold" data-toggle="tab">
+						<span class="tab-icon-pill" style="background: rgba(124, 58, 237, 0.14); color: #7c3aed;"><i class="icon-tree7"></i></span> Categories
+					</a>
+				</li>
+				<li class="nav-item">
+					<a href="#tab-subcategories" class="nav-link font-weight-semibold" data-toggle="tab">
+						<span class="tab-icon-pill" style="background: rgba(219, 39, 119, 0.14); color: #db2777;"><i class="icon-git-branch"></i></span> Sub Categories
+					</a>
+				</li>
+				<li class="nav-item">
+					<a href="#tab-colors" class="nav-link font-weight-semibold" data-toggle="tab">
+						<span class="tab-icon-pill" style="background: rgba(234, 88, 12, 0.14); color: #ea580c;"><i class="icon-color-sampler"></i></span> Colors
+					</a>
+				</li>
+				<li class="nav-item">
+					<a href="#tab-uom" class="nav-link font-weight-semibold" data-toggle="tab">
+						<span class="tab-icon-pill" style="background: rgba(2, 132, 199, 0.14); color: #0284c7;"><i class="icon-ruler"></i></span> UOM
+					</a>
+				</li>
+				<li class="nav-item">
+					<a href="#tab-subuom" class="nav-link font-weight-semibold" data-toggle="tab">
+						<span class="tab-icon-pill" style="background: rgba(79, 70, 229, 0.14); color: #4f46e5;"><i class="icon-ruler"></i></span> SubUOM
+					</a>
+				</li>
+				<li class="nav-item">
+					<a href="#tab-sizes" class="nav-link font-weight-semibold" data-toggle="tab">
+						<span class="tab-icon-pill" style="background: rgba(22, 163, 74, 0.14); color: #16a34a;"><i class="icon-versions"></i></span> Sizes
+					</a>
+				</li>
+				<li class="nav-item">
+					<a href="#tab-materials" class="nav-link font-weight-semibold" data-toggle="tab">
+						<span class="tab-icon-pill" style="background: rgba(217, 119, 6, 0.14); color: #d97706;"><i class="icon-cube3"></i></span> Materials
+					</a>
+				</li>
 			</ul>
 		</div>
 
@@ -62,7 +173,7 @@
 			<div class="tab-content">
 				<div class="tab-pane fade show active" id="tab-departments">
 					<div id="adddepdiv">
-						<div class="text-center py-4"><i class="spinner-border text-teal-400"></i><p class="text-muted mt-2">Loading Departments...</p></div>
+						<div class="text-center py-4"><i class="spinner-border text-teal"></i><p class="text-muted mt-2">Loading Departments...</p></div>
 					</div>
 				</div>
 
@@ -146,6 +257,7 @@
 	});
 
 	function loadTabContent(url, container) {
+		$(container).html('<div class="text-center py-4"><i class="spinner-border text-primary"></i><p class="text-muted mt-2 mb-0">Loading section...</p></div>');
 		$.ajax({
 			url: url,
 			type: 'POST',

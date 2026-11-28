@@ -1,22 +1,52 @@
 ﻿@using MainModels.DTOModels
 @model PagesViewModel
 
+<style>
+	.material-hub-card {
+		border-radius: 14px;
+		box-shadow: 0 8px 22px -8px rgba(15, 23, 42, 0.14);
+	}
+
+	.material-card-accent-left {
+		border-top: 3px solid #d97706 !important;
+	}
+
+	.material-card-accent-right {
+		border-top: 3px solid #0d9488 !important;
+	}
+
+	.material-submit-btn {
+		background: linear-gradient(135deg, #d97706 0%, #0d9488 100%);
+		border: none;
+		color: #ffffff !important;
+		transition: transform 0.2s ease, box-shadow 0.2s ease;
+	}
+
+	.material-submit-btn:hover {
+		transform: translateY(-2px);
+		box-shadow: 0 8px 18px -4px rgba(217, 119, 6, 0.4) !important;
+	}
+</style>
+
 <div class="row">
 	<!-- Left Column: Add Material Form -->
-	<div class="col-lg-4">
-		<div class="card border-0 shadow-sm rounded-lg overflow-hidden theme-color">
+	<div class="col-lg-4 mb-3 mb-lg-0">
+		<div class="card material-hub-card material-card-accent-left border-0 overflow-hidden theme-color mb-0">
 			<div class="card-header header-elements-inline py-3 border-bottom">
-				<h6 class="card-title font-weight-semibold mb-0">
-					<i class="icon-plus-circle2 mr-2 text-teal"></i> Add Material
-				</h6>
+				<div class="d-flex align-items-center">
+					<span class="rounded-circle p-2 mr-2 d-flex align-items-center justify-content-center" style="width: 34px; height: 34px; background: rgba(217, 119, 6, 0.15);">
+						<i class="icon-plus-circle2" style="color: #d97706;"></i>
+					</span>
+					<h6 class="card-title font-weight-semibold mb-0">Add Material</h6>
+				</div>
 			</div>
 			<div class="card-body">
-				<form id="addmaterialForm" action="#">
+				<form id="addmaterialForm" action="#" novalidate>
 					<div class="form-group mb-3">
-						<label class="form-label font-weight-semibold text-uppercase font-size-xs">Material Name</label>
+						<label class="form-label font-weight-semibold text-uppercase font-size-xs">Material Name <span class="text-danger">*</span></label>
 						<div class="form-group-feedback form-group-feedback-left">
-							<input id="materialName" name="MaterialName" type="text" class="form-control" placeholder="e.g., Cotton, Polyester, Steel, Leather">
-							<div class="form-control-feedback form-group-feedback-left">
+							<input id="materialName" name="MaterialName" type="text" class="form-control" placeholder="e.g., Cotton, Polyester, Steel, Leather" autocomplete="off" required>
+							<div class="form-control-feedback form-control-feedback-left">
 								<i class="icon-cube3 text-muted"></i>
 							</div>
 						</div>
@@ -24,7 +54,7 @@
 					</div>
 
 					<div class="text-right">
-						<button id="addMaterialBtn" type="submit" class="btn bg-teal-400 btn-labeled btn-labeled-left btn-sm font-weight-semibold rounded-pill px-3">
+						<button id="addMaterialBtn" type="submit" class="btn material-submit-btn btn-labeled btn-labeled-left btn-sm font-weight-semibold rounded-pill px-3 shadow-sm">
 							<b><i class="icon-paperplane"></i></b> Save Material
 						</button>
 					</div>
@@ -35,11 +65,19 @@
 
 	<!-- Right Column: Existing Materials Directory -->
 	<div class="col-lg-8">
-		<div class="card border-0 shadow-sm rounded-lg overflow-hidden theme-color">
+		<div class="card material-hub-card material-card-accent-right border-0 overflow-hidden theme-color mb-0">
 			<div class="card-header header-elements-inline py-3 border-bottom">
-				<h6 class="card-title font-weight-semibold mb-0">
-					<i class="icon-list3 mr-2"></i> Material Directory
-				</h6>
+				<div class="d-flex align-items-center">
+					<span class="rounded-circle p-2 mr-2 d-flex align-items-center justify-content-center" style="width: 34px; height: 34px; background: rgba(13, 148, 136, 0.15);">
+						<i class="icon-list3 text-teal"></i>
+					</span>
+					<h6 class="card-title font-weight-semibold mb-0">Material Directory</h6>
+				</div>
+				<div class="header-elements">
+					<span class="badge badge-flat border-warning text-warning-800 badge-pill font-weight-semibold px-3 py-1">
+						Total: @(Model?.Materials?.Count ?? 0)
+					</span>
+				</div>
 			</div>
 
 			<div class="table-responsive">
@@ -54,15 +92,18 @@
 						@{
 							int i = 1;
 						}
-						@if (Model.Materials != null && Model.Materials.Any())
+						@if (Model?.Materials != null && Model.Materials.Any())
 						{
 							@foreach (var item in Model.Materials)
 							{
-								<tr>
-									<td class="font-size-sm">@i</td>
-									<td class="font-weight-semibold">@item.MaterialName</td>
-								</tr>
-								i++;
+								if (item != null)
+								{
+									<tr>
+										<td class="font-size-sm">@i</td>
+										<td class="font-weight-semibold">@(item.MaterialName ?? "-")</td>
+									</tr>
+									i++;
+								}
 							}
 						}
 					</tbody>
@@ -73,8 +114,8 @@
 </div>
 
 <script>
-	$(document).ready(function() {
-		if (!$.fn.DataTable.isDataTable('#materialTable')) {
+	$(document).ready(function () {
+		if ($.fn.DataTable && !$.fn.DataTable.isDataTable('#materialTable')) {
 			$('#materialTable').DataTable({
 				autoWidth: false,
 				dom: '<"datatable-header"fl><"datatable-scroll"t><"datatable-footer"ip>',
@@ -82,54 +123,99 @@
 					search: '<span>Filter:</span> _INPUT_',
 					searchPlaceholder: 'Type to filter...',
 					lengthMenu: '<span>Show:</span> _MENU_',
-					paginate: { 'first': 'First', 'last': 'Last', 'next': $('html').attr('dir') == 'rtl' ? '&larr;' : '&rarr;', 'previous': $('html').attr('dir') == 'rtl' ? '&rarr;' : '&larr;' }
+					paginate: {
+						'first': 'First',
+						'last': 'Last',
+						'next': $('html').attr('dir') == 'rtl' ? '&larr;' : '&rarr;',
+						'previous': $('html').attr('dir') == 'rtl' ? '&rarr;' : '&larr;'
+					}
 				}
 			});
 		}
 
-		$('#addmaterialForm').submit(function(e) {
+		$('#addmaterialForm').on('submit', function (e) {
 			e.preventDefault();
-			var materialVal = $.trim($('#materialName').val());
+
+			var $matInput = $('#materialName');
+			var rawVal = $matInput.val();
+			var materialVal = (rawVal === null || rawVal === undefined) ? '' : String(rawVal).trim();
 
 			if (!materialVal) {
 				$('#MessageBox').html('<span class="text-danger"><i class="icon-cancel-circle2 mr-1"></i> Material name cannot be empty.</span>');
-				Utility.infoMessage('Empty Not Allowed');
+				if (typeof Utility !== 'undefined' && Utility.infoMessage) {
+					Utility.infoMessage('Empty Not Allowed');
+				}
+				$matInput.focus();
+				return;
 			}
-			else {
-				var formData = {
-					MaterialName: materialVal
-				};
 
+			var formData = {
+				MaterialName: materialVal
+			};
+
+			if (typeof Utility !== 'undefined' && Utility.SpinnerMessageParent) {
 				Utility.SpinnerMessageParent('addMaterialBtn', 'Loading..');
-				$.ajax({
-					url: '/AttributeManager/AddMaterial',
-					type: 'POST',
-					data: formData,
-					success: function(result) {
-						if (result.statusCode === '200') {
-							Utility.successMessage('Material Added Successfully');
-							$('#addmaterialForm')[0].reset();
-							$('#MessageBox').html('');
-						} else if (result.statusCode === '300') {
-							Utility.infoMessage('Record Already Exists');
-							$('#MessageBox').html('<span class="text-danger"><i class="icon-warning2 mr-1"></i> This material already exists.</span>');
-						} else {
-							Utility.failMessage('Please Try Again Later');
-							$('#MessageBox').html('<span class="text-danger"><i class="icon-cancel-circle2 mr-1"></i> An error occurred.</span>');
-						}
-						setTimeout(function() {
-							Utility.StopSpinnerMessageParent('addMaterialBtn');
-						}, 500);
-					},
-					error: function() {
-						Utility.failMessage('Please Try Again Later');
-						$('#MessageBox').html('<span class="text-danger"><i class="icon-cancel-circle2 mr-1"></i> Server connection error.</span>');
-						setTimeout(function() {
-							Utility.StopSpinnerMessageParent('addMaterialBtn');
-						}, 500);
-					}
-				});
+			} else {
+				$('#addMaterialBtn').prop('disabled', true);
 			}
+
+			$.ajax({
+				url: '/AttributeManager/AddMaterial',
+				type: 'POST',
+				data: formData,
+				success: function (result) {
+					var status = (result && result.statusCode !== undefined && result.statusCode !== null)
+						? String(result.statusCode)
+						: '';
+
+					if (status === '200') {
+						if (typeof Utility !== 'undefined' && Utility.successMessage) {
+							Utility.successMessage('Material Added Successfully');
+						}
+						$('#addmaterialForm')[0].reset();
+						$('#MessageBox').html('');
+
+						// Immediately reload the preloaded partial so the directory reflects the new material
+						if (typeof loadTabContent === 'function') {
+							loadTabContent('/AttributeManager/_GetAddMaterialForm', '#addmaterialdiv');
+						} else {
+							$.ajax({
+								url: '/AttributeManager/_GetAddMaterialForm',
+								type: 'POST',
+								success: function (freshHtml) {
+									$('#addmaterialdiv').html(freshHtml);
+								}
+							});
+						}
+					} else if (status === '300') {
+						if (typeof Utility !== 'undefined' && Utility.infoMessage) {
+							Utility.infoMessage('Record Already Exists');
+						}
+						$('#MessageBox').html('<span class="text-danger"><i class="icon-warning2 mr-1"></i> This material already exists.</span>');
+					} else {
+						if (typeof Utility !== 'undefined' && Utility.failMessage) {
+							Utility.failMessage('Please Try Again Later');
+						}
+						$('#MessageBox').html('<span class="text-danger"><i class="icon-cancel-circle2 mr-1"></i> An error occurred.</span>');
+					}
+				},
+				error: function (err) {
+					console.error('Error adding material:', err);
+					if (typeof Utility !== 'undefined' && Utility.failMessage) {
+						Utility.failMessage('Please Try Again Later');
+					}
+					$('#MessageBox').html('<span class="text-danger"><i class="icon-cancel-circle2 mr-1"></i> Server connection error.</span>');
+				},
+				complete: function () {
+					setTimeout(function () {
+						if (typeof Utility !== 'undefined' && Utility.StopSpinnerMessageParent) {
+							Utility.StopSpinnerMessageParent('addMaterialBtn');
+						} else {
+							$('#addMaterialBtn').prop('disabled', false);
+						}
+					}, 500);
+				}
+			});
 		});
 	});
 </script>

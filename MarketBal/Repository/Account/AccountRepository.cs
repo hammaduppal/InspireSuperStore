@@ -27,7 +27,10 @@ namespace MarketBal.Repository.Account
 
             var query = $"select * from HRM.LoginUsers  u  where u.UserName='{model.UserName}' and u.Password='{encodedPass}' and u.IsActive = 1   ";
             var result = await _db.ExecuteQuery<LoginUserVM>(query);
-
+            if (result==null)
+            {
+                return null;
+            }
             string decorded = EncryptionPasses.Decrypt(result.Password, PassesCore.INIT_VECTOR, PassesCore.PASS_PHRASE, PassesCore.KEY_SIZE);
             result.Password = decorded;
 

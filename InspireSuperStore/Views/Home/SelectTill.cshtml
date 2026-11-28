@@ -6,46 +6,244 @@
     string currentUser = ViewBag.CurrentUser as string ?? "";
 }
 
-<div class="card col-md-6 offset-md-3 mt-5 shadow-sm">
-    <div class="card-header bg-transparent text-center">
-        <h5 class="card-title font-weight-semibold">Select Your Counter / Till</h5>
-        <span class="text-muted font-size-sm">Please choose your register terminal before continuing.</span>
-    </div>
-    <div class="card-body">
-        @if (!ViewData.ModelState.IsValid)
-        {
-            <div class="alert alert-danger">
-                @Html.ValidationSummary(false, "", new { @class = "mb-0" })
-            </div>
+<style>
+    .till-page-wrap {
+        min-height: calc(100vh - 120px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 32px 15px;
+    }
+
+    .till-card {
+        width: 100%;
+        max-width: 560px;
+        border: 0;
+        border-radius: 18px;
+        overflow: hidden;
+        background: #ffffff;
+        box-shadow: 0 20px 45px -15px rgba(15, 23, 42, 0.16);
+    }
+
+    .till-card-banner {
+        background: linear-gradient(135deg, #1e1b4b 0%, #4f46e5 52%, #ec4899 100%);
+        padding: 28px 28px 24px;
+        color: #ffffff;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .till-card-banner::after {
+            content: '';
+            position: absolute;
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: rgba(6, 182, 212, 0.25);
+            filter: blur(35px);
+            right: -40px;
+            top: -40px;
+            pointer-events: none;
         }
 
-        <form asp-action="SelectTill" method="post">
-            <div class="form-group mb-4">
-                <label class="font-weight-semibold">Active Register</label>
-                <select name="tillName" class="form-control" required>
-                    <option value="">-- Choose Till --</option>
-                    @for (int i = 1; i <= maxTills; i++)
-                    {
-                        string tillKey = $"Till-{i}";
-                        bool isBookedByOther = bookedTills.TryGetValue(tillKey, out var owner) && owner != currentUser;
+    .till-icon-badge {
+        width: 50px;
+        height: 50px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.16);
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        backdrop-filter: blur(8px);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        color: #ffffff;
+        margin-bottom: 14px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    }
 
-                        if (isBookedByOther)
-                        {
-                            // To hide it instead of disabling, replace the line below with: continue;
-                            <option value="@tillKey" disabled>@tillKey (Counter @i) - Already Booked</option>
-                        }
-                        else
-                        {
-                            <option value="@tillKey">@tillKey (Counter @i)</option>
-                        }
-                    }
-                </select>
+    .till-card-banner h4 {
+        font-weight: 800;
+        margin-bottom: 4px;
+        letter-spacing: -0.015em;
+        color: #ffffff;
+    }
+
+    .till-card-banner p {
+        margin: 0;
+        font-size: 0.9rem;
+        color: rgba(255, 255, 255, 0.85);
+    }
+
+    .till-card-body {
+        padding: 28px;
+    }
+
+    .till-label {
+        font-size: 0.84rem;
+        font-weight: 700;
+        color: #334155;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .till-select-wrap {
+        position: relative;
+    }
+
+    .till-select-icon {
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #6366f1;
+        font-size: 17px;
+        pointer-events: none;
+    }
+
+    .till-select {
+        height: 50px;
+        padding-left: 42px;
+        border-radius: 12px;
+        border: 1.5px solid #e2e8f0;
+        background-color: #f8fafc;
+        font-size: 0.95rem;
+        font-weight: 500;
+        color: #0f172a;
+        transition: all 0.2s ease;
+    }
+
+        .till-select:focus {
+            background-color: #ffffff;
+            border-color: #6366f1;
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.14);
+            outline: none;
+        }
+
+    .till-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 12px;
+    }
+
+    .till-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 11px;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 600;
+    }
+
+    .till-chip-available {
+        background: #ecfdf5;
+        color: #047857;
+        border: 1px solid #a7f3d0;
+    }
+
+    .till-chip-booked {
+        background: #fef2f2;
+        color: #b91c1c;
+        border: 1px solid #fecaca;
+    }
+
+    .btn-till-confirm {
+        height: 46px;
+        padding: 0 24px;
+        border: 0;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #ec4899 100%);
+        background-size: 200% auto;
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 0.94rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        box-shadow: 0 10px 22px -6px rgba(99, 102, 241, 0.5);
+        transition: all 0.25s ease;
+    }
+
+        .btn-till-confirm:hover {
+            background-position: right center;
+            transform: translateY(-1px);
+            box-shadow: 0 14px 26px -6px rgba(236, 72, 153, 0.45);
+            color: #ffffff;
+        }
+</style>
+
+<div class="till-page-wrap">
+    <div class="card till-card">
+        <div class="till-card-banner">
+            <div class="till-icon-badge">
+                <i class="icon-display4"></i>
             </div>
-            <div class="text-right">
-                <button type="submit" class="btn btn-primary">
-                    Confirm & Proceed <i class="icon-arrow-right14 ml-2"></i>
-                </button>
-            </div>
-        </form>
+            <h4>Select Your Counter / Till</h4>
+            <p>Choose an available register terminal before starting your session.</p>
+        </div>
+
+        <div class="card-body till-card-body">
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="alert alert-danger border-0 rounded-lg mb-4" style="background: #fef2f2; color: #b91c1c;">
+                    <div class="d-flex align-items-start">
+                        <i class="icon-cancel-circle2 mr-2 mt-1"></i>
+                        <div>@Html.ValidationSummary(false, "", new { @class = "mb-0" })</div>
+                    </div>
+                </div>
+            }
+
+            <form asp-action="SelectTill" method="post">
+                <div class="form-group mb-4">
+                    <label class="till-label">
+                        <span><i class="icon-cash3 mr-1 text-primary"></i> Active Register</span>
+                        <span class="text-muted font-weight-normal">Max Tills: @maxTills</span>
+                    </label>
+
+                    <div class="till-select-wrap">
+                        <select name="tillName" class="form-control till-select" required>
+                            <option value="">-- Choose Till --</option>
+                            @for (int i = 1; i <= maxTills; i++)
+                            {
+                                string tillKey = $"Till-{i}";
+                                bool isBookedByOther = bookedTills.TryGetValue(tillKey, out var owner) && owner != currentUser;
+
+                                if (isBookedByOther)
+                                {
+                                    // To hide it instead of disabling, replace the line below with: continue;
+                                    <option value="@tillKey" disabled>@tillKey (Counter @i) - Booked by @owner</option>
+                                }
+                                else
+                                {
+                                    <option value="@tillKey">@tillKey (Counter @i)</option>
+                                }
+                            }
+                        </select>
+                        <i class="icon-store2 till-select-icon"></i>
+                    </div>
+
+                    <div class="till-legend">
+                        <span class="till-chip till-chip-available">
+                            <i class="icon-checkmark-circle"></i> Open Terminals Ready
+                        </span>
+                        <span class="till-chip till-chip-booked">
+                            <i class="icon-lock2"></i> Booked Terminals Locked
+                        </span>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center justify-content-end pt-2">
+                    <button type="submit" class="btn btn-till-confirm">
+                        <span>Confirm &amp; Proceed</span>
+                        <i class="icon-arrow-right14"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
     </div>
 </div>

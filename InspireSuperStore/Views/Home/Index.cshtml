@@ -9,42 +9,150 @@
 }
 
 <style>
+    
+    /* Section Titles */
+    .dashboard-section-label {
+        font-size: 0.78rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        color: #64748b;
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .dashboard-section-label::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: #e2e8f0;
+    }
+
+    /* Quick-Access Module Tiles */
     .dashboard-app-card {
         background: #ffffff;
-        border: 1px solid rgba(226, 232, 240, 0.8);
+        border: 1px solid #e2e8f0;
         border-radius: 14px;
-        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02), 0 2px 4px -1px rgba(0, 0, 0, 0.01);
+        padding: 16px 10px;
+        transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+        position: relative;
+        overflow: hidden;
     }
 
-        .dashboard-app-card:hover {
-            transform: translateY(-5px);
-            border-color: #3b82f6;
-            box-shadow: 0 14px 25px -5px rgba(59, 130, 246, 0.12), 0 8px 10px -6px rgba(59, 130, 246, 0.08);
-        }
+    .dashboard-app-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, #3b82f6, #8b5cf6, #ec4899);
+        opacity: 0;
+        transition: opacity 0.22s ease;
+    }
 
-            .dashboard-app-card:hover img {
-                transform: scale(1.1);
-            }
+    .dashboard-app-card:hover {
+        transform: translateY(-4px);
+        border-color: #cbd5e1;
+        box-shadow: 0 12px 24px -6px rgba(15, 23, 42, 0.12);
+    }
 
-        .dashboard-app-card img {
-            transition: transform 0.25s ease;
-        }
+    .dashboard-app-card:hover::before {
+        opacity: 1;
+    }
 
+    .app-icon-pedestal {
+        width: 54px;
+        height: 54px;
+        border-radius: 14px;
+        background: #f8fafc;
+        border: 1px solid #f1f5f9;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 10px;
+        transition: all 0.22s ease;
+    }
+
+    .dashboard-app-card:hover .app-icon-pedestal {
+        background: #eff6ff;
+        border-color: #dbeafe;
+        transform: scale(1.06);
+    }
+
+    .app-icon-pedestal img {
+        width: 34px;
+        height: 34px;
+        object-fit: contain;
+        transition: transform 0.22s ease;
+    }
+
+    .dashboard-app-title {
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: #1e293b;
+        letter-spacing: -0.01em;
+    }
+
+    /* Metric KPI Cards */
     .pos-metric-card {
-        border-radius: 12px;
+        border-radius: 16px;
         overflow: hidden;
         border: none;
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        position: relative;
+        transition: transform 0.22s ease, box-shadow 0.22s ease;
     }
 
-        .pos-metric-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important;
-        }
+    .pos-metric-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 14px 28px -8px rgba(15, 23, 42, 0.24) !important;
+    }
+
+    .metric-icon-box {
+        width: 52px;
+        height: 52px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.18);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: transform 0.22s ease, background 0.22s ease;
+    }
+
+    .metric-icon-box i {
+        transition: transform 0.22s ease, opacity 0.22s ease;
+    }
+
+    .pos-metric-card:hover .metric-icon-box {
+        transform: scale(1.1);
+        background: rgba(255, 255, 255, 0.26);
+    }
+
+    .pos-metric-card:hover .metric-icon-box i {
+        transform: scale(1.12);
+        opacity: 1 !important;
+    }
+
+    .metric-bg-watermark {
+        position: absolute;
+        right: -12px;
+        bottom: -16px;
+        font-size: 5rem;
+        opacity: 0.1;
+        pointer-events: none;
+        transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+
+    .pos-metric-card:hover .metric-bg-watermark {
+        transform: scale(1.08) rotate(-4deg);
+        opacity: 0.16;
+    }
 </style>
 
-<!-- Dashboard Header / Crumb Area -->
 <div class="page-header page-header-light border-0 shadow-sm mb-4" style="background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%); border-radius: 12px;">
     <div class="page-header-content header-elements-md-inline py-3 px-4">
         <div class="d-flex align-items-center justify-content-between w-100">
@@ -67,27 +175,36 @@
     </div>
 </div>
 
+
 <div class="content">
 
-    <!-- POS Quick-Access Module Grid -->
-    <div class="row mb-4">
+    <!-- Quick-Access Modules -->
+    <div class="dashboard-section-label">
+        <i class="icon-grid52 text-primary"></i> Quick Access Modules
+    </div>
+
+    <div class="row mb-3">
         @if (application.Contains("POS"))
         {
             @if (CheckPermissions.HasAnyRole(UserRolesConstants.Admin, UserRolesConstants.POSUser))
             {
-                <div class="col-xl-1 col-lg-2 col-md-3 col-sm-4 col-6 mb-3">
+                <div class="col-xl-2 col-lg-3 col-md-4 col-sm-4 col-6 mb-3">
                     <a href="/InvoiceManager/CreateInvoice" class="text-decoration-none">
-                        <div class="card dashboard-app-card p-3 text-center h-100">
-                            <img src="~/assets/img/icons/poscounter.png" alt="Sale" class="img-fluid mb-2 mx-auto d-block" style="width: 44px; height: 44px;">
-                            <div class="text-dark font-weight-bold text-truncate" style="font-size: 12px;">Sale</div>
+                        <div class="dashboard-app-card text-center h-100">
+                            <div class="app-icon-pedestal">
+                                <img src="~/assets/img/icons/poscounter.png" alt="Sale">
+                            </div>
+                            <div class="dashboard-app-title text-truncate">Sale</div>
                         </div>
                     </a>
                 </div>
-                <div class="col-xl-1 col-lg-2 col-md-3 col-sm-4 col-6 mb-3">
+                <div class="col-xl-2 col-lg-3 col-md-4 col-sm-4 col-6 mb-3">
                     <a href="/InvoiceManager/Invoices" class="text-decoration-none">
-                        <div class="card dashboard-app-card p-3 text-center h-100">
-                            <img src="~/assets/img/icons/invoices.png" alt="Invoices" class="img-fluid mb-2 mx-auto d-block" style="width: 44px; height: 44px;">
-                            <div class="text-dark font-weight-bold text-truncate" style="font-size: 12px;">Invoices</div>
+                        <div class="dashboard-app-card text-center h-100">
+                            <div class="app-icon-pedestal">
+                                <img src="~/assets/img/icons/invoices.png" alt="Invoices">
+                            </div>
+                            <div class="dashboard-app-title text-truncate">Invoices</div>
                         </div>
                     </a>
                 </div>
@@ -95,19 +212,23 @@
 
             @if (CheckPermissions.HasAnyRole(UserRolesConstants.Admin, UserRolesConstants.DataEntry, UserRolesConstants.Product))
             {
-                <div class="col-xl-1 col-lg-2 col-md-3 col-sm-4 col-6 mb-3">
+                <div class="col-xl-2 col-lg-3 col-md-4 col-sm-4 col-6 mb-3">
                     <a href="/Products/Products" class="text-decoration-none">
-                        <div class="card dashboard-app-card p-3 text-center h-100">
-                            <img src="~/assets/img/icons/inventory.png" alt="Inventory" class="img-fluid mb-2 mx-auto d-block" style="width: 44px; height: 44px;">
-                            <div class="text-dark font-weight-bold text-truncate" style="font-size: 12px;">Inventory</div>
+                        <div class="dashboard-app-card text-center h-100">
+                            <div class="app-icon-pedestal">
+                                <img src="~/assets/img/icons/inventory.png" alt="Inventory">
+                            </div>
+                            <div class="dashboard-app-title text-truncate">Inventory</div>
                         </div>
                     </a>
                 </div>
-                <div class="col-xl-1 col-lg-2 col-md-3 col-sm-4 col-6 mb-3">
+                <div class="col-xl-2 col-lg-3 col-md-4 col-sm-4 col-6 mb-3">
                     <a href="/AttributeManager/DCSManager" class="text-decoration-none">
-                        <div class="card dashboard-app-card p-3 text-center h-100">
-                            <img src="~/assets/img/icons/masterdata.png" alt="Data" class="img-fluid mb-2 mx-auto d-block" style="width: 44px; height: 44px;">
-                            <div class="text-dark font-weight-bold text-truncate" style="font-size: 12px;">Data</div>
+                        <div class="dashboard-app-card text-center h-100">
+                            <div class="app-icon-pedestal">
+                                <img src="~/assets/img/icons/masterdata.png" alt="Data">
+                            </div>
+                            <div class="dashboard-app-title text-truncate">Data</div>
                         </div>
                     </a>
                 </div>
@@ -115,19 +236,23 @@
 
             @if (CheckPermissions.HasAnyRole(UserRolesConstants.Admin, UserRolesConstants.Purchase))
             {
-                <div class="col-xl-1 col-lg-2 col-md-3 col-sm-4 col-6 mb-3">
+                <div class="col-xl-2 col-lg-3 col-md-4 col-sm-4 col-6 mb-3">
                     <a href="/Purchase/AddRequisitionForm" class="text-decoration-none">
-                        <div class="card dashboard-app-card p-3 text-center h-100">
-                            <img src="~/assets/img/icons/purchase.png" alt="Purchase" class="img-fluid mb-2 mx-auto d-block" style="width: 44px; height: 44px;">
-                            <div class="text-dark font-weight-bold text-truncate" style="font-size: 12px;">Purchase</div>
+                        <div class="dashboard-app-card text-center h-100">
+                            <div class="app-icon-pedestal">
+                                <img src="~/assets/img/icons/purchase.png" alt="Purchase">
+                            </div>
+                            <div class="dashboard-app-title text-truncate">Purchase</div>
                         </div>
                     </a>
                 </div>
-                <div class="col-xl-1 col-lg-2 col-md-3 col-sm-4 col-6 mb-3">
+                <div class="col-xl-2 col-lg-3 col-md-4 col-sm-4 col-6 mb-3">
                     <a href="/Purchase/GoodReceivedNote" class="text-decoration-none">
-                        <div class="card dashboard-app-card p-3 text-center h-100">
-                            <img src="~/assets/img/icons/grn.png" alt="GRN" class="img-fluid mb-2 mx-auto d-block" style="width: 44px; height: 44px;">
-                            <div class="text-dark font-weight-bold text-truncate" style="font-size: 12px;">GRN</div>
+                        <div class="dashboard-app-card text-center h-100">
+                            <div class="app-icon-pedestal">
+                                <img src="~/assets/img/icons/grn.png" alt="GRN">
+                            </div>
+                            <div class="dashboard-app-title text-truncate">GRN</div>
                         </div>
                     </a>
                 </div>
@@ -135,11 +260,13 @@
 
             @if (CheckPermissions.HasAnyRole(UserRolesConstants.Admin) || CheckPermissions.HasAnyRole(UserRolesConstants.Purchase))
             {
-                <div class="col-xl-1 col-lg-2 col-md-3 col-sm-4 col-6 mb-3">
+                <div class="col-xl-2 col-lg-3 col-md-4 col-sm-4 col-6 mb-3">
                     <a href="/Supplier/Suppliers" class="text-decoration-none">
-                        <div class="card dashboard-app-card p-3 text-center h-100">
-                            <img src="~/assets/img/icons/supplierslist.png" alt="Suppliers" class="img-fluid mb-2 mx-auto d-block" style="width: 44px; height: 44px;">
-                            <div class="text-dark font-weight-bold text-truncate" style="font-size: 12px;">Suppliers</div>
+                        <div class="dashboard-app-card text-center h-100">
+                            <div class="app-icon-pedestal">
+                                <img src="~/assets/img/icons/supplierslist.png" alt="Suppliers">
+                            </div>
+                            <div class="dashboard-app-title text-truncate">Suppliers</div>
                         </div>
                     </a>
                 </div>
@@ -147,20 +274,24 @@
 
             @if (CheckPermissions.HasAnyRole(UserRolesConstants.Admin))
             {
-                <div class="col-xl-1 col-lg-2 col-md-3 col-sm-4 col-6 mb-3">
+                <div class="col-xl-2 col-lg-3 col-md-4 col-sm-4 col-6 mb-3">
                     <a href="/collection/collections" class="text-decoration-none">
-                        <div class="card dashboard-app-card p-3 text-center h-100">
-                            <img src="~/assets/img/icons/colection.png" alt="Collection" class="img-fluid mb-2 mx-auto d-block" style="width: 44px; height: 44px;">
-                            <div class="text-dark font-weight-bold text-truncate" style="font-size: 12px;">Collection</div>
+                        <div class="dashboard-app-card text-center h-100">
+                            <div class="app-icon-pedestal">
+                                <img src="~/assets/img/icons/colection.png" alt="Collection">
+                            </div>
+                            <div class="dashboard-app-title text-truncate">Collection</div>
                         </div>
                     </a>
                 </div>
 
-                <div class="col-xl-1 col-lg-2 col-md-3 col-sm-4 col-6 mb-3">
+                <div class="col-xl-2 col-lg-3 col-md-4 col-sm-4 col-6 mb-3">
                     <a href="/AdminPanel/LoginUser" class="text-decoration-none">
-                        <div class="card dashboard-app-card p-3 text-center h-100">
-                            <img src="~/assets/img/icons/loginusers.png" alt="Users" class="img-fluid mb-2 mx-auto d-block" style="width: 44px; height: 44px;">
-                            <div class="text-dark font-weight-bold text-truncate" style="font-size: 12px;">Users</div>
+                        <div class="dashboard-app-card text-center h-100">
+                            <div class="app-icon-pedestal">
+                                <img src="~/assets/img/icons/loginusers.png" alt="Users">
+                            </div>
+                            <div class="dashboard-app-title text-truncate">Users</div>
                         </div>
                     </a>
                 </div>
@@ -168,43 +299,53 @@
 
             @if (CheckPermissions.HasAnyRole(UserRolesConstants.Admin, UserRolesConstants.Accounts))
             {
-                <div class="col-xl-1 col-lg-2 col-md-3 col-sm-4 col-6 mb-3">
+                <div class="col-xl-2 col-lg-3 col-md-4 col-sm-4 col-6 mb-3">
                     <a href="/Accounting/ChartOfAccounts" class="text-decoration-none">
-                        <div class="card dashboard-app-card p-3 text-center h-100">
-                            <img src="~/assets/img/icons/coa.png" alt="COA" class="img-fluid mb-2 mx-auto d-block" style="width: 44px; height: 44px;">
-                            <div class="text-dark font-weight-bold text-truncate" style="font-size: 12px;">COA</div>
+                        <div class="dashboard-app-card text-center h-100">
+                            <div class="app-icon-pedestal">
+                                <img src="~/assets/img/icons/coa.png" alt="COA">
+                            </div>
+                            <div class="dashboard-app-title text-truncate">COA</div>
                         </div>
                     </a>
                 </div>
-                <div class="col-xl-1 col-lg-2 col-md-3 col-sm-4 col-6 mb-3">
+                <div class="col-xl-2 col-lg-3 col-md-4 col-sm-4 col-6 mb-3">
                     <a href="/Accounting/JournalEntries" class="text-decoration-none">
-                        <div class="card dashboard-app-card p-3 text-center h-100">
-                            <img src="~/assets/img/icons/journalentry.png" alt="Journals" class="img-fluid mb-2 mx-auto d-block" style="width: 44px; height: 44px;">
-                            <div class="text-dark font-weight-bold text-truncate" style="font-size: 12px;">Journals</div>
+                        <div class="dashboard-app-card text-center h-100">
+                            <div class="app-icon-pedestal">
+                                <img src="~/assets/img/icons/journalentry.png" alt="Journals">
+                            </div>
+                            <div class="dashboard-app-title text-truncate">Journals</div>
                         </div>
                     </a>
                 </div>
-                <div class="col-xl-1 col-lg-2 col-md-3 col-sm-4 col-6 mb-3">
+                <div class="col-xl-2 col-lg-3 col-md-4 col-sm-4 col-6 mb-3">
                     <a href="/Accounting/Ledger" class="text-decoration-none">
-                        <div class="card dashboard-app-card p-3 text-center h-100">
-                            <img src="~/assets/img/icons/ledgers.png" alt="Ledgers" class="img-fluid mb-2 mx-auto d-block" style="width: 44px; height: 44px;">
-                            <div class="text-dark font-weight-bold text-truncate" style="font-size: 12px;">Ledgers</div>
+                        <div class="dashboard-app-card text-center h-100">
+                            <div class="app-icon-pedestal">
+                                <img src="~/assets/img/icons/ledgers.png" alt="Ledgers">
+                            </div>
+                            <div class="dashboard-app-title text-truncate">Ledgers</div>
                         </div>
                     </a>
                 </div>
-                <div class="col-xl-1 col-lg-2 col-md-3 col-sm-4 col-6 mb-3">
+                <div class="col-xl-2 col-lg-3 col-md-4 col-sm-4 col-6 mb-3">
                     <a href="/Accounting/Receivables" class="text-decoration-none">
-                        <div class="card dashboard-app-card p-3 text-center h-100">
-                            <img src="~/assets/img/icons/receivable.png" alt="Receivables" class="img-fluid mb-2 mx-auto d-block" style="width: 44px; height: 44px;">
-                            <div class="text-dark font-weight-bold text-truncate" style="font-size: 12px;">Rcvable</div>
+                        <div class="dashboard-app-card text-center h-100">
+                            <div class="app-icon-pedestal">
+                                <img src="~/assets/img/icons/receivable.png" alt="Receivables">
+                            </div>
+                            <div class="dashboard-app-title text-truncate">Rcvable</div>
                         </div>
                     </a>
                 </div>
-                <div class="col-xl-1 col-lg-2 col-md-3 col-sm-4 col-6 mb-3">
+                <div class="col-xl-2 col-lg-3 col-md-4 col-sm-4 col-6 mb-3">
                     <a href="/Accounting/Payables" class="text-decoration-none">
-                        <div class="card dashboard-app-card p-3 text-center h-100">
-                            <img src="~/assets/img/icons/payables.png" alt="Payables" class="img-fluid mb-2 mx-auto d-block" style="width: 44px; height: 44px;">
-                            <div class="text-dark font-weight-bold text-truncate" style="font-size: 12px;">Payables</div>
+                        <div class="dashboard-app-card text-center h-100">
+                            <div class="app-icon-pedestal">
+                                <img src="~/assets/img/icons/payables.png" alt="Payables">
+                            </div>
+                            <div class="dashboard-app-title text-truncate">Payables</div>
                         </div>
                     </a>
                 </div>
@@ -212,78 +353,85 @@
         }
     </div>
 
-    <!-- POS Metric Stat Widgets (Products, Variants, Categories, Suppliers) -->
+    <!-- POS Metric Stat Widgets -->
     @if (CheckPermissions.HasAnyRole(UserRolesConstants.Admin))
     {
-        <div class="row">
-            <div class="col-sm-6 col-xl-3">
-                <div class="card card-body pos-metric-card text-white shadow-sm" style="background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);">
-                    <div class="media align-items-center">
-                        <div class="media-body">
-                            <h3 class="mb-0 font-weight-bold">@PagesViewModel.DashBoardSetting.TotalProducts</h3>
-                            <span class="text-uppercase font-size-xs font-weight-semibold opacity-75">Total Products</span>
-                        </div>
-                        <a href="/Products/Products" class="text-white">
-                            <div class="ml-3 align-self-center">
-                                <i class="icon-cube2 icon-2x opacity-75"></i>
+        <div class="dashboard-section-label">
+            <i class="icon-stats-bars text-indigo"></i> Catalog &amp; Network Overview
+        </div>
+
+        <div class="row mb-3">
+            <div class="col-sm-6 col-xl-3 mb-3">
+                <a href="/Products/Products" class="text-decoration-none">
+                    <div class="card card-body pos-metric-card text-white shadow-sm mb-0" style="background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);">
+                        <i class="icon-cube2 metric-bg-watermark"></i>
+                        <div class="media align-items-center">
+                            <div class="media-body">
+                                <span class="text-uppercase font-size-xs font-weight-semibold d-block mb-1" style="opacity: 0.85; letter-spacing: 0.5px;">Total Products</span>
+                                <h2 class="mb-0 font-weight-bold">@PagesViewModel.DashBoardSetting.TotalProducts</h2>
                             </div>
-                        </a>
+                            <div class="ml-3 metric-icon-box">
+                                <i class="icon-cube2 icon-2x text-white opacity-75"></i>
+                            </div>
+                        </div>
                     </div>
-                </div>
+                </a>
             </div>
 
-            <div class="col-sm-6 col-xl-3">
-                <div class="card card-body pos-metric-card text-white shadow-sm" style="background: linear-gradient(135deg, #ef5350 0%, #e53935 100%);">
-                    <div class="media align-items-center">
-                        <div class="media-body">
-                            <h3 class="mb-0 font-weight-bold">@PagesViewModel.DashBoardSetting.TotalVariants</h3>
-                            <span class="text-uppercase font-size-xs font-weight-semibold opacity-75">Total Variants</span>
-                        </div>
-                        <a href="/Products/Products" class="text-white">
-                            <div class="ml-3 align-self-center">
-                                <i class="icon-bag icon-2x opacity-75"></i>
+            <div class="col-sm-6 col-xl-3 mb-3">
+                <a href="/Products/Products" class="text-decoration-none">
+                    <div class="card card-body pos-metric-card text-white shadow-sm mb-0" style="background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);">
+                        <i class="icon-bag metric-bg-watermark"></i>
+                        <div class="media align-items-center">
+                            <div class="media-body">
+                                <span class="text-uppercase font-size-xs font-weight-semibold d-block mb-1" style="opacity: 0.85; letter-spacing: 0.5px;">Total Variants</span>
+                                <h2 class="mb-0 font-weight-bold">@PagesViewModel.DashBoardSetting.TotalVariants</h2>
                             </div>
-                        </a>
+                            <div class="ml-3 metric-icon-box">
+                                <i class="icon-bag icon-2x text-white opacity-75"></i>
+                            </div>
+                        </div>
                     </div>
-                </div>
+                </a>
             </div>
 
-            <div class="col-sm-6 col-xl-3">
-                <div class="card card-body pos-metric-card text-white shadow-sm" style="background: linear-gradient(135deg, #ab47bc 0%, #8e24aa 100%);">
-                    <div class="media align-items-center">
-                        <div class="media-body">
-                            <h3 class="mb-0 font-weight-bold">0</h3>
-                            <span class="text-uppercase font-size-xs font-weight-semibold opacity-75">Total Categories</span>
-                        </div>
-                        <a href="/AttributeManager/DCSManager" class="text-white">
-                            <div class="ml-3 align-self-center">
-                                <i class="icon-grid3 icon-2x opacity-75"></i>
+            <div class="col-sm-6 col-xl-3 mb-3">
+                <a href="/AttributeManager/DCSManager" class="text-decoration-none">
+                    <div class="card card-body pos-metric-card text-white shadow-sm mb-0" style="background: linear-gradient(135deg, #9333ea 0%, #7e22ce 100%);">
+                        <i class="icon-grid3 metric-bg-watermark"></i>
+                        <div class="media align-items-center">
+                            <div class="media-body">
+                                <span class="text-uppercase font-size-xs font-weight-semibold d-block mb-1" style="opacity: 0.85; letter-spacing: 0.5px;">Total Categories</span>
+                                <h2 class="mb-0 font-weight-bold">0</h2>
                             </div>
-                        </a>
+                            <div class="ml-3 metric-icon-box">
+                                <i class="icon-grid3 icon-2x text-white opacity-75"></i>
+                            </div>
+                        </div>
                     </div>
-                </div>
+                </a>
             </div>
 
-            <div class="col-sm-6 col-xl-3">
-                <div class="card card-body pos-metric-card text-white shadow-sm" style="background: linear-gradient(135deg, #26a69a 0%, #00897b 100%);">
-                    <div class="media align-items-center">
-                        <div class="media-body">
-                            <h3 class="mb-0 font-weight-bold">0</h3>
-                            <span class="text-uppercase font-size-xs font-weight-semibold opacity-75">Total Suppliers</span>
-                        </div>
-                        <a href="/Supplier/Suppliers" class="text-white">
-                            <div class="ml-3 align-self-center">
-                                <i class="icon-users4 icon-2x opacity-75"></i>
+            <div class="col-sm-6 col-xl-3 mb-3">
+                <a href="/Supplier/Suppliers" class="text-decoration-none">
+                    <div class="card card-body pos-metric-card text-white shadow-sm mb-0" style="background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);">
+                        <i class="icon-users4 metric-bg-watermark"></i>
+                        <div class="media align-items-center">
+                            <div class="media-body">
+                                <span class="text-uppercase font-size-xs font-weight-semibold d-block mb-1" style="opacity: 0.85; letter-spacing: 0.5px;">Total Suppliers</span>
+                                <h2 class="mb-0 font-weight-bold">0</h2>
                             </div>
-                        </a>
+                            <div class="ml-3 metric-icon-box">
+                                <i class="icon-users4 icon-2x text-white opacity-75"></i>
+                            </div>
+                        </div>
                     </div>
-                </div>
+                </a>
             </div>
         </div>
     }
 
-
-  
+    <!-- Graphs & Low Stock Section (Untouched Layout & Color Logic) -->
     @if (CheckPermissions.HasAnyRole(UserRolesConstants.Accounts, UserRolesConstants.Purchase, UserRolesConstants.Admin, UserRolesConstants.POSUser))
     {
         <div class="row mt-2">
@@ -299,7 +447,6 @@
                         </div>
                         <div class="header-elements">
                             <span class="badge badge-flat border-warning text-warning font-size-xs rounded-pill px-2">Real-Time</span>
-
                         </div>
                     </div>
 
@@ -351,127 +498,120 @@
             </div>
 
             <script>
-                        document.addEventListener("DOMContentLoaded", function () {
-                            $.ajax({
-                                url: '/Reports/GetLowStockAlerts', // Adjust controller route if needed
-                                type: 'GET',
-                                success: function (response) {
-                                    var $tbody = $('#lowStockTableBody');
-                                    $tbody.empty();
+                document.addEventListener("DOMContentLoaded", function () {
+                    $.ajax({
+                        url: '/Reports/GetLowStockAlerts',
+                        type: 'GET',
+                        success: function (response) {
+                            var $tbody = $('#lowStockTableBody');
+                            $tbody.empty();
 
-                                    if (response && response.statusCode === '200' && response.data && response.data.length > 0) {
-                                        $('#lowStockBadge').text(response.data.length + ' Critical');
+                            if (response && response.statusCode === '200' && response.data && response.data.length > 0) {
+                                $('#lowStockBadge').text(response.data.length + ' Critical');
 
-                                        response.data.forEach(function (item) {
-                                            var row = `
-                                                                            <tr>
-                                                                                <td class="pl-3 font-weight-semibold text-dark">${item.ItemName}</td>
-                                                                                <td>
-                                                                                    <span class="badge badge-flat border-danger text-danger font-weight-bold px-2">${item.Quantity}</span>
-                                                                                </td>
-                                                                                <td class="text-center pr-3">
-                                                                                    <a href="#" class="btn btn-outline-danger btn-sm rounded-pill px-2 py-1 font-size-xs" title="Restock Item">
-                                                                                        <i class="icon-cart-add mr-1"></i> Restock
-                                                                                    </a>
-                                                                                </td>
-                                                                            </tr>
-                                                                        `;
-                                            $tbody.append(row);
-                                        });
-                                    } else {
-                                        $('#lowStockBadge').text('Optimal').removeClass('border-danger text-danger').addClass('border-success text-success');
-                                        $tbody.append(`
-                                                                        <tr>
-                                                                            <td colspan="3" class="text-center text-success py-4">
-                                                                                <i class="icon-checkmark3 mr-1 text-success"></i> All stocks are optimal! No alerts found.
-                                                                            </td>
-                                                                        </tr>
-                                                                    `);
-                                    }
-                                },
-                                error: function (err) {
-                                    console.error('Error fetching low stock alerts:', err);
-                                    $('#lowStockBadge').text('Error');
-                                    $('#lowStockTableBody').html(`
-                                                                    <tr>
-                                                                        <td colspan="3" class="text-center text-danger py-4">
-                                                                            <i class="icon-cross2 mr-1"></i> Failed to load stock alerts.
-                                                                        </td>
-                                                                    </tr>
-                                                                `);
-                                }
-                            });
-                        });
+                                response.data.forEach(function (item) {
+                                    var row = `
+                                        <tr>
+                                            <td class="pl-3 font-weight-semibold text-dark">${item.ItemName}</td>
+                                            <td>
+                                                <span class="badge badge-flat border-danger text-danger font-weight-bold px-2">${item.Quantity}</span>
+                                            </td>
+                                            <td class="text-center pr-3">
+                                                <a href="#" class="btn btn-outline-danger btn-sm rounded-pill px-2 py-1 font-size-xs" title="Restock Item">
+                                                    <i class="icon-cart-add mr-1"></i> Restock
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    `;
+                                    $tbody.append(row);
+                                });
+                            } else {
+                                $('#lowStockBadge').text('Optimal').removeClass('border-danger text-danger').addClass('border-success text-success');
+                                $tbody.append(`
+                                    <tr>
+                                        <td colspan="3" class="text-center text-success py-4">
+                                            <i class="icon-checkmark3 mr-1 text-success"></i> All stocks are optimal! No alerts found.
+                                        </td>
+                                    </tr>
+                                `);
+                            }
+                        },
+                        error: function (err) {
+                            console.error('Error fetching low stock alerts:', err);
+                            $('#lowStockBadge').text('Error');
+                            $('#lowStockTableBody').html(`
+                                <tr>
+                                    <td colspan="3" class="text-center text-danger py-4">
+                                        <i class="icon-cross2 mr-1"></i> Failed to load stock alerts.
+                                    </td>
+                                </tr>
+                            `);
+                        }
+                    });
+                });
             </script>
         </div>
-
-
 
         <div class="row mt-2">
             <!-- Daily Sales Chart Card -->
             <div class="col-xl-8">
-              <div class="row">
-    <!-- Chart 1: Monthly Sale Summary -->
-    <div class="col-md-6 mb-4">
-        <div class="card border-0 shadow-lg rounded-xl h-100 theme-color overflow-hidden" style="backdrop-filter: blur(10px); border-left: 4px solid #2196F3 !important;">
-            <div class="card-header bg-transparent header-elements-inline pb-2 pt-3 border-bottom-0">
-                <div class="d-flex align-items-center">
-                    <div class="mr-2 rounded-circle p-2 d-flex align-items-center justify-content-center shadow-sm" style="width: 38px; height: 38px; background: rgba(33, 150, 243, 0.15);">
-                        <i class="icon-stats-growth text-primary font-size-base"></i>
-                    </div>
-                    <h6 class="card-title font-weight-bold mb-0" style="letter-spacing: -0.3px;">Monthly Sale Summary</h6>
-                </div>
-                <div class="header-elements">
-                    <span class="badge badge-flat border-primary text-primary font-size-xs rounded-pill px-2">Live</span>
-                    <div class="list-icons ml-2">
-                        <a class="list-icons-item" data-action="collapse"></a>
-                        <a class="list-icons-item" data-action="reload"></a>
-                    </div>
-                </div>
-            </div>
+                <div class="row">
+                    <!-- Chart 1: Monthly Sale Summary -->
+                    <div class="col-md-6 mb-4">
+                        <div class="card border-0 shadow-lg rounded-xl h-100 theme-color overflow-hidden" style="backdrop-filter: blur(10px); border-left: 4px solid #2196F3 !important;">
+                            <div class="card-header bg-transparent header-elements-inline pb-2 pt-3 border-bottom-0">
+                                <div class="d-flex align-items-center">
+                                    <div class="mr-2 rounded-circle p-2 d-flex align-items-center justify-content-center shadow-sm" style="width: 38px; height: 38px; background: rgba(33, 150, 243, 0.15);">
+                                        <i class="icon-stats-growth text-primary font-size-base"></i>
+                                    </div>
+                                    <h6 class="card-title font-weight-bold mb-0" style="letter-spacing: -0.3px;">Monthly Sale Summary</h6>
+                                </div>
+                                <div class="header-elements">
+                                    <span class="badge badge-flat border-primary text-primary font-size-xs rounded-pill px-2">Live</span>
+                                    <div class="list-icons ml-2">
+                                        <a class="list-icons-item" data-action="collapse"></a>
+                                        <a class="list-icons-item" data-action="reload"></a>
+                                    </div>
+                                </div>
+                            </div>
 
-            <div class="card-body pt-1">
-                <div class="chart-container" style="width: 100%;">
-                    <div class="chart" id="c3-axis-tick-rotation" style="width: 100%; min-height: 300px;"></div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Chart 2: Sales & Profit Summary -->
-    <div class="col-md-6 mb-4">
-        <div class="card border-0 shadow-lg rounded-xl h-100 theme-color overflow-hidden" style="backdrop-filter: blur(10px); border-left: 4px solid #26A69A !important;">
-            <div class="card-header bg-transparent header-elements-inline pb-2 pt-3 border-bottom-0">
-                <div class="d-flex align-items-center">
-                    <div class="mr-2 rounded-circle p-2 d-flex align-items-center justify-content-center shadow-sm" style="width: 38px; height: 38px; background: rgba(38, 166, 154, 0.15);">
-                        <i class="icon-graph text-teal font-size-base"></i>
+                            <div class="card-body pt-1">
+                                <div class="chart-container" style="width: 100%;">
+                                    <div class="chart" id="c3-axis-tick-rotation" style="width: 100%; min-height: 300px;"></div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    <h6 class="card-title font-weight-bold mb-0" style="letter-spacing: -0.3px;">Sales & Profit Summary</h6>
-                </div>
-                <div class="header-elements">
-                    <span class="badge badge-flat border-teal text-teal font-size-xs rounded-pill px-2">Optimized</span>
-                    <div class="list-icons ml-2">
-                        <a class="list-icons-item" data-action="collapse"></a>
-                        <a class="list-icons-item" data-action="reload"></a>
+
+                    <!-- Chart 2: Sales & Profit Summary -->
+                    <div class="col-md-6 mb-4">
+                        <div class="card border-0 shadow-lg rounded-xl h-100 theme-color overflow-hidden" style="backdrop-filter: blur(10px); border-left: 4px solid #26A69A !important;">
+                            <div class="card-header bg-transparent header-elements-inline pb-2 pt-3 border-bottom-0">
+                                <div class="d-flex align-items-center">
+                                    <div class="mr-2 rounded-circle p-2 d-flex align-items-center justify-content-center shadow-sm" style="width: 38px; height: 38px; background: rgba(38, 166, 154, 0.15);">
+                                        <i class="icon-graph text-teal font-size-base"></i>
+                                    </div>
+                                    <h6 class="card-title font-weight-bold mb-0" style="letter-spacing: -0.3px;">Sales & Profit Summary</h6>
+                                </div>
+                                <div class="header-elements">
+                                    <span class="badge badge-flat border-teal text-teal font-size-xs rounded-pill px-2">Optimized</span>
+                                    <div class="list-icons ml-2">
+                                        <a class="list-icons-item" data-action="collapse"></a>
+                                        <a class="list-icons-item" data-action="reload"></a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card-body pt-1">
+                                <div class="chart-container" style="width: 100%;">
+                                    <div class="chart" id="c3-axis-labels" style="width: 100%; min-height: 300px;"></div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
-
-            <div class="card-body pt-1">
-                <div class="chart-container" style="width: 100%;">
-                    <div class="chart" id="c3-axis-labels" style="width: 100%; min-height: 300px;"></div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-              
-            </div>
-
-    
         </div>
     }
 
-
 </div>
-<!-- /content area -->

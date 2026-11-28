@@ -10,34 +10,8 @@ namespace MarketBal.Repository.Account
         // Keep this secret safe in configuration/environment and do not ship it to clients
         private const string DefaultSecret = "REPLACE_WITH_YOUR_STRONG_SECRET_KEY";
 
-        public static string GenerateLicenseKey(
-            string requestCode,
-            string serverFingerprint,
-            DateTime expiryDateUtc,
-            string? secret = null)
-        {
-            if (string.IsNullOrWhiteSpace(requestCode))
-                throw new ArgumentException("Request code is required.", nameof(requestCode));
-
-            if (string.IsNullOrWhiteSpace(serverFingerprint))
-                throw new ArgumentException("Server fingerprint is required.", nameof(serverFingerprint));
-
-            string normalizedReq = requestCode.Trim().ToUpperInvariant();
-            string fpHash = ComputeSha256Hex(serverFingerprint.Trim().ToUpperInvariant())[..16];
-            string expiryPart = expiryDateUtc.ToUniversalTime().ToString("yyyyMMdd", CultureInfo.InvariantCulture);
-
-            string payload = $"{normalizedReq}|{fpHash}|{expiryPart}";
-            string payloadBase64 = ToBase64Url(payload);
-            string signature = ComputeHmacHex(payloadBase64, secret ?? DefaultSecret)[..16];
-
-            return $"{payloadBase64}.{signature}";
-        }
-
-        public static (bool IsValid, DateTime? ExpiryUtc, string Message) ValidateLicenseKey(
-            string? licenseKey,
-            string? expectedRequestCode,
-            string? currentServerFingerprint,
-            string? secret = null)
+        
+        public static (bool IsValid, DateTime? ExpiryUtc, string Message) ValidateLicenseKey(string? licenseKey,string? expectedRequestCode,string? currentServerFingerprint,string? secret = null)
         {
             if (string.IsNullOrWhiteSpace(licenseKey) || string.IsNullOrWhiteSpace(expectedRequestCode))
                 return (false, null, "License key or request code is missing.");
@@ -118,11 +92,7 @@ namespace MarketBal.Repository.Account
             return Convert.ToHexString(bytes);
         }
 
-        private static string ToBase64Url(string plainText)
-        {
-            string b64 = Convert.ToBase64String(Encoding.UTF8.GetBytes(plainText));
-            return b64.TrimEnd('=').Replace('+', '-').Replace('/', '_');
-        }
+       
 
         private static string FromBase64Url(string base64Url)
         {

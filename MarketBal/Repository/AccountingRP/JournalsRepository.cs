@@ -480,23 +480,57 @@ namespace MarketBal.Repository.AccountingRP
 
 
 
-        public async Task<string> GetNewJournalNumber()
-        {
-            var lastJournal = await _onedb.JournalEntries
-                    .OrderByDescending(i => i.CreatedAt)
-                    .FirstOrDefaultAsync();
-            var invoicePrefix = "JV";
-            string newJournalEntry = $"{invoicePrefix}-001";
+        //public async Task<string> GetNewJournalNumber()
+        //{
+        //    var lastJournal = await _onedb.JournalEntries
+        //            .OrderByDescending(i => i.CreatedAt)
+        //            .FirstOrDefaultAsync();
+        //    var invoicePrefix = "JV";
+        //    string newJournalEntry = $"{invoicePrefix}-001";
 
-            if (lastJournal != null && !string.IsNullOrEmpty(lastJournal.EntryNumber))
+        //    if (lastJournal != null && !string.IsNullOrEmpty(lastJournal.EntryNumber))
+        //    {
+        //        var lastNo = lastJournal.EntryNumber.Split('-')[1];
+        //        if (int.TryParse(lastNo, out int number))
+        //        {
+        //            newJournalEntry = $"{invoicePrefix}-{(number + 1).ToString("D3")}";
+        //        }
+        //    }
+        //    return newJournalEntry;
+        //}
+        public async Task<string> GetNewJournalNumber(string prefix = "JV")
+        {
+            var existingNumbers = await _onedb.JournalEntries
+                .AsNoTracking()
+                .Where(j => j.EntryNumber != null && j.EntryNumber.StartsWith(prefix + "-"))
+                .Select(j => j.EntryNumber!)
+                .ToListAsync();
+
+            int maxNumber = 0;
+
+            foreach (var entryNumber in existingNumbers)
             {
-                var lastNo = lastJournal.EntryNumber.Split('-')[1];
-                if (int.TryParse(lastNo, out int number))
+                var parts = entryNumber.Split('-', 2);
+                if (parts.Length == 2 && int.TryParse(parts[1], out int parsed) && parsed > maxNumber)
                 {
-                    newJournalEntry = $"{invoicePrefix}-{(number + 1).ToString("D3")}";
+                    maxNumber = parsed;
                 }
             }
-            return newJournalEntry;
+
+            int nextNumber = maxNumber + 1;
+            string candidate;
+
+            // Recheck against the database in case another record was inserted concurrently
+            do
+            {
+                candidate = $"{prefix}-{nextNumber:D3}";
+                nextNumber++;
+            }
+            while (await _onedb.JournalEntries
+                .AsNoTracking()
+                .AnyAsync(j => j.EntryNumber == candidate));
+
+            return candidate;
         }
 
     }

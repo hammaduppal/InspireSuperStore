@@ -2,67 +2,78 @@
 @using MainModels.Util
 @model PagesViewModel
 @{
-	ViewData["Title"] = "CreateInvoice";
+	ViewData["Title"] = "Create Invoice | Inspire Nation";
 	Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
 <style>
 	/* POS Workspace Styling for Limitless Bootstrap 4 */
 	.pos-top-bar {
-		background: #fff;
-		border-bottom: 1px solid #ddd;
-		padding: 10px 15px;
-		margin-bottom: 12px;
-		border-radius: 4px;
-		box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+		border-radius: 14px;
+		box-shadow: 0 8px 22px -8px rgba(15, 23, 42, 0.14);
+		border-top: 3px solid #2563eb !important;
+		padding: 12px 16px;
+		margin-bottom: 14px;
+	}
+
+	.pos-main-card {
+		border-radius: 14px;
+		box-shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.14);
+		overflow: hidden;
+	}
+
+	.pos-card-accent-catalog {
+		border-top: 3px solid #0d9488 !important;
+	}
+
+	.pos-card-accent-cart {
+		border-top: 3px solid #4f46e5 !important;
 	}
 
 	#invoiceTable th {
-		background-color: #f8f9fa;
 		font-size: 11px;
 		text-transform: uppercase;
 		letter-spacing: 0.4px;
-		color: #555;
-		padding: 6px 4px !important;
+		padding: 7px 5px !important;
 		border-bottom: 2px solid #dee2e6;
 		white-space: nowrap;
 	}
 
 	#invoiceTable td {
-		padding: 5px 4px !important;
+		padding: 6px 5px !important;
 		vertical-align: middle !important;
 		font-size: 12.5px;
 	}
 
 	.pos-summary-box {
-		background-color: #f9fafb;
-		border-top: 2px solid #e2e8f0;
-		padding: 10px 12px;
+		border-top: 2px solid rgba(148, 163, 184, 0.25);
+		padding: 12px 14px;
 	}
 
 	.pos-summary-label {
 		font-size: 11px;
-		font-weight: 600;
+		font-weight: 700;
 		text-transform: uppercase;
-		color: #64748b;
-		margin-bottom: 2px;
+		letter-spacing: 0.3px;
+		margin-bottom: 3px;
 		display: block;
 	}
 
 	.pos-readonly-input {
 		background-color: #eef2f6 !important;
-		font-weight: 600;
+		font-weight: 700;
 		color: #1e293b;
 		border-color: #cbd5e1;
-		height: 30px;
+		height: 32px;
 		font-size: 13px;
 	}
 
 	.pos-editable-input {
 		background-color: #ffffff !important;
-		font-weight: 600;
+		font-weight: 700;
+		color: #0f172a;
 		border-color: #94a3b8;
-		height: 30px;
+		height: 32px;
 		font-size: 13px;
 	}
 
@@ -70,7 +81,7 @@
 		background-color: #e0f2fe !important;
 		border-color: #0284c7 !important;
 		color: #0369a1 !important;
-		font-weight: 700 !important;
+		font-weight: 800 !important;
 		font-size: 14px !important;
 	}
 
@@ -78,25 +89,44 @@
 		background-color: #ecfdf5 !important;
 		border-color: #10b981 !important;
 		color: #047857 !important;
-		font-weight: 700 !important;
+		font-weight: 800 !important;
 		font-size: 14px !important;
 	}
 
 	.product-tile {
-		transition: all 0.15s ease-in-out;
-		border: 1px solid #e2e8f0;
+		transition: all 0.18s ease-in-out;
+		border: 1px solid rgba(148, 163, 184, 0.35);
+		border-radius: 10px;
 	}
 
 	.product-tile:hover {
-		border-color: #2196f3;
-		box-shadow: 0 3px 8px rgba(33, 150, 243, 0.15);
+		border-color: #2563eb;
+		box-shadow: 0 6px 14px -4px rgba(37, 99, 235, 0.22);
+		transform: translateY(-2px);
+	}
+
+	.btn-pos-pay {
+		background: linear-gradient(135deg, #16a34a 0%, #0d9488 100%);
+		border: none;
+		color: #ffffff !important;
+		transition: transform 0.18s ease, box-shadow 0.18s ease;
+	}
+
+	.btn-pos-pay:hover {
 		transform: translateY(-1px);
+		box-shadow: 0 8px 18px -4px rgba(22, 163, 74, 0.45) !important;
+	}
+
+	.btn-pos-hold {
+		background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+		border: none;
+		color: #ffffff !important;
 	}
 </style>
 
 <div class="content pt-2">
 	<!-- Top Operational Bar: Scanners, Search & Customer Context -->
-	<div class="pos-top-bar">
+	<div class="card pos-top-bar border-0 theme-color">
 		<div class="row align-items-center">
 			<!-- Barcode Input -->
 			<div class="col-md-3 mb-2 mb-md-0">
@@ -141,7 +171,7 @@
 			<!-- Conditional Salesperson / Restaurant Table -->
 			@if (AppDataUtility.SystemPreferences.IsAffilatedInvoice)
 			{
-				<div class="col-md-2">
+				<div class="col-md-2 mt-2 mt-md-0">
 					<div class="input-group">
 						<div class="input-group-prepend">
 							<span class="input-group-text bg-light"><i class="icon-user-tie text-muted"></i></span>
@@ -158,7 +188,7 @@
 
 			@if (AppDataUtility.SystemPreferences.IsRestaurantApplication)
 			{
-				<div class="col-md-2">
+				<div class="col-md-2 mt-2 mt-md-0">
 					<div class="input-group">
 						<div class="input-group-prepend">
 							<span class="input-group-text bg-light"><i class="icon-furniture text-muted"></i></span>
@@ -179,22 +209,22 @@
 	<div class="row">
 		<!-- Left Side: Product Catalog & Search Results -->
 		<div class="col-lg-7 mb-3 mb-lg-0">
-			<div class="card h-100 mb-0 shadow-sm">
-				<div class="card-header bg-white header-elements-inline py-2 border-bottom">
+			<div class="card h-100 mb-0 border-0 pos-main-card pos-card-accent-catalog theme-color">
+				<div class="card-header header-elements-inline py-2 px-3 border-bottom">
 					<ul class="nav nav-tabs nav-tabs-solid nav-tabs-rounded mb-0 border-0">
 						<li class="nav-item">
-							<a href="#pos-grid" class="nav-link active py-1 px-3" data-toggle="tab">
+							<a href="#pos-grid" class="nav-link active py-1 px-3 font-weight-semibold" data-toggle="tab">
 								<i class="icon-grid5 mr-1"></i> Product Grid
 							</a>
 						</li>
 						<li class="nav-item">
-							<a href="#pos-search-results" class="nav-link py-1 px-3" data-toggle="tab">
+							<a href="#pos-search-results" class="nav-link py-1 px-3 font-weight-semibold" data-toggle="tab">
 								<i class="icon-list-unordered mr-1"></i> Search Results
 							</a>
 						</li>
 					</ul>
 					<div class="header-elements">
-						<button id="backbtn" type="button" class="btn btn-light btn-sm font-weight-semibold">
+						<button id="backbtn" type="button" class="btn btn-light btn-sm font-weight-semibold rounded-pill px-3">
 							<i class="icon-arrow-left8 mr-1"></i> Departments
 						</button>
 					</div>
@@ -210,7 +240,7 @@
 									@foreach (var item in Model.Departments)
 									{
 										<div class="col-md-3 col-sm-6 mb-2">
-											<button data-depid="@item.DepartmentId" class="btn btn-primary depBtn w-100 text-truncate shadow-xs">
+											<button data-depid="@item.DepartmentId" class="btn btn-primary depBtn w-100 text-truncate font-weight-semibold shadow-xs">
 												@item.DepartmentName
 											</button>
 										</div>
@@ -225,9 +255,9 @@
 					<!-- Search Results Pane -->
 					<div class="tab-pane fade" id="pos-search-results" style="max-height: 68vh; overflow-y: auto; overflow-x:auto;">
 						<div class="table-responsive">
-							<table id="searchResultTable" class="table table-hover table-striped table-sm">
-								<thead class="thead-light">
-									<tr>
+							<table id="searchResultTable" class="table table-hover table-striped table-sm mb-0">
+								<thead>
+									<tr class="font-size-xs text-uppercase font-weight-bold">
 										<th>Product</th>
 										<th>SKU / Barcode</th>
 										<th class="text-center">Stock</th>
@@ -245,13 +275,23 @@
 
 		<!-- Right Side: Active Cart, Financial Totals & Checkout -->
 		<div class="col-lg-5 pos-fixed-sidebar">
-			<div class="card h-100 d-flex flex-column mb-0 shadow-sm border-top-2 border-top-primary">
+			<div class="card h-100 d-flex flex-column mb-0 border-0 pos-main-card pos-card-accent-cart theme-color">
 				<!-- Cart Header -->
-				<div class="card-header bg-light py-2 px-3 d-flex justify-content-between align-items-center border-bottom">
-					<span class="font-weight-bold text-uppercase text-slate-700" style="font-size: 12px;">
-						<i class="icon-cart5 mr-1 text-primary"></i> Current Invoice Items
-					</span>
-					<span class="badge badge-primary badge-pill">POS Terminal</span>
+				<div class="card-header py-2 px-3 d-flex justify-content-between align-items-center border-bottom">
+					<div class="d-flex align-items-center">
+						<span class="rounded-circle p-1 mr-2 d-flex align-items-center justify-content-center" style="width: 28px; height: 28px; background: rgba(79, 70, 229, 0.14);">
+							<i class="icon-cart5" style="color: #4f46e5;"></i>
+						</span>
+						<span class="font-weight-bold text-uppercase" style="font-size: 12px; letter-spacing: 0.4px;">
+							Current Invoice Items
+						</span>
+					</div>
+					<div class="d-flex align-items-center">
+						<button id="btn-view-profit" type="button" class="btn btn-outline-info btn-sm font-weight-semibold rounded-pill px-2 py-0 mr-2" style="font-size: 11px; height: 24px;" title="Check Runtime Cost & Profit">
+							<i class="icon-stats-growth mr-1"></i> View Profit
+						</button>
+						<span class="badge badge-primary badge-pill px-2 py-1">POS Terminal</span>
+					</div>
 				</div>
 
 				<!-- Scrollable Invoice Items Table -->
@@ -286,7 +326,7 @@
 					<div id="invoice-section" class="form-row mb-2">
 						<div class="@(AppDataUtility.SystemPreferences.EnableTax ? "col-3" : "col-4")">
 							<label class="pos-summary-label text-center">Sub Total</label>
-							<input readonly id="totalAmount" onchange="Utility.validateNumericValue(this, 2)" type="text" value="0.00" class="form-control pos-readonly-input text-center" />
+							<input readonly id="totalAmount" type="text" value="0.00" class="form-control pos-readonly-input text-center" />
 						</div>
 
 						@if (AppDataUtility.SystemPreferences.EnableTax)
@@ -303,8 +343,8 @@
 						</div>
 
 						<div class="@(AppDataUtility.SystemPreferences.EnableTax ? "col-3" : "col-4")">
-							<label class="pos-summary-label text-center text-danger">Discount (F3)</label>
-							<input id="discount" onchange="Utility.validateNumericValue(this, 2)" type="text" placeholder="0.00" class="form-control pos-editable-input text-center" />
+							<label class="pos-summary-label text-center text-danger" title="Enter flat value (e.g. 12) or percentage (e.g. 12%)">Discount (F3)</label>
+							<input id="discount" type="text" placeholder="0 or 0%" autocomplete="off" class="form-control pos-editable-input text-center" />
 						</div>
 					</div>
 
@@ -316,7 +356,7 @@
 
 						<div class="col-4">
 							<label class="pos-summary-label text-center text-success">Payment (F2)</label>
-							<input id="cashReceived" type="text" placeholder="0.00" class="form-control pos-editable-input text-center" />
+							<input id="cashReceived" type="text" placeholder="0.00" autocomplete="off" class="form-control pos-editable-input text-center" />
 						</div>
 
 						<div class="col-4">
@@ -349,20 +389,20 @@
 				</div>
 
 				<!-- Primary Checkout Action Buttons -->
-				<div class="card-footer bg-white p-2 border-top">
-					<div class="btn-group w-100">
-						<button id="btn-submit-hold" type="button" class="btn btn-warning font-weight-semibold" style="flex-grow: 1;" title="Hold / Show Held Invoices">
+				<div class="card-footer p-2 border-top">
+					<div class="d-flex w-100">
+						<button id="btn-submit-hold" type="button" class="btn btn-pos-hold font-weight-semibold mr-2 rounded-pill px-3 shadow-sm" style="flex-grow: 1;" title="Hold / Show Held Invoices">
 							<i class="icon-pause2 mr-1"></i> Hold/UnHold
 						</button>
 						@if (AppDataUtility.SystemPreferences.IsRestaurantApplication)
 						{
-							<button id="btn-submit-order" type="button" class="btn btn-success btn-lg font-weight-bold" style="flex-grow: 2;">
+							<button id="btn-submit-order" type="button" class="btn btn-pos-pay btn-lg font-weight-bold rounded-pill px-4 shadow-sm" style="flex-grow: 2;">
 								<i class="icon-checkmark-circle mr-1"></i> Place Order
 							</button>
 						}
 						else
 						{
-							<button id="btn-submit-invoice" type="button" class="btn btn-success btn-lg font-weight-bold" style="flex-grow: 2;" title="Complete Checkout (F4)">
+							<button id="btn-submit-invoice" type="button" class="btn btn-pos-pay btn-lg font-weight-bold rounded-pill px-4 shadow-sm" style="flex-grow: 2;" title="Complete Checkout (F4)">
 								<i class="icon-cash3 mr-1"></i> PAY &amp; PRINT (F4)
 							</button>
 						}
@@ -376,9 +416,9 @@
 <!-- Held Invoices Modal -->
 <div class="modal fade" id="heldInvoicesModal" tabindex="-1" role="dialog" aria-labelledby="heldInvoicesModalLabel" aria-hidden="true">
 	<div class="modal-dialog modal-dialog-centered" role="document">
-		<div class="modal-content">
+		<div class="modal-content border-0 shadow-lg" style="border-radius: 14px; overflow: hidden;">
 			<div class="modal-header bg-primary text-white py-2">
-				<h5 class="modal-title" id="heldInvoicesModalLabel"><i class="icon-stack-text mr-2"></i>Held Invoices</h5>
+				<h5 class="modal-title font-weight-semibold" id="heldInvoicesModalLabel"><i class="icon-stack-text mr-2"></i>Held Invoices</h5>
 				<button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
 					<span aria-hidden="true">&times;</span>
 				</button>
@@ -390,7 +430,140 @@
 	</div>
 </div>
 
+<!-- Runtime Invoice Profit & Cost Modal -->
+<div class="modal fade" id="invoiceProfitModal" tabindex="-1" role="dialog" aria-labelledby="invoiceProfitModalLabel" aria-hidden="true">
+	<div class="modal-dialog modal-dialog-centered" role="document">
+		<div class="modal-content border-0 shadow-lg theme-color" style="border-radius: 14px; overflow: hidden;">
+			<div class="modal-header py-3 border-bottom" style="background: linear-gradient(135deg, #0284c7 0%, #0d9488 100%);">
+				<h5 class="modal-title text-white font-weight-bold" id="invoiceProfitModalLabel">
+					<i class="icon-stats-growth mr-2"></i>Invoice Cost &amp; Profit Summary
+				</h5>
+				<button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			<div class="modal-body p-4" id="invoiceProfitBody">
+				<!-- Runtime profit breakdown rendered on click -->
+			</div>
+			<div class="modal-footer py-2 border-top">
+				<button type="button" class="btn btn-light btn-sm font-weight-semibold rounded-pill px-3" data-dismiss="modal">Close</button>
+			</div>
+		</div>
+	</div>
+</div>
+
 <script>
+	/**
+	 * Generic reusable discount calculator.
+	 * Supports flat numeric values (e.g. "12" => 12.00) and percentage strings (e.g. "12%" => 12% of baseAmount).
+	 */
+	window.calculateDiscountAmount = function (rawDiscountInput, baseAmount) {
+		var total = parseFloat(baseAmount);
+		if (!Number.isFinite(total) || total <= 0) {
+			return 0;
+		}
+
+		if (rawDiscountInput === null || rawDiscountInput === undefined) {
+			return 0;
+		}
+
+		var str = String(rawDiscountInput).trim();
+		if (!str) {
+			return 0;
+		}
+
+		var discountValue = 0;
+		if (str.endsWith('%')) {
+			var pct = parseFloat(str.slice(0, -1).trim());
+			if (!Number.isFinite(pct) || pct <= 0) {
+				return 0;
+			}
+			discountValue = (total * pct) / 100;
+		} else {
+			var flat = parseFloat(str);
+			if (!Number.isFinite(flat) || flat <= 0) {
+				return 0;
+			}
+			discountValue = flat;
+		}
+
+		if (discountValue > total) {
+			discountValue = total;
+		}
+
+		return discountValue;
+	};
+
+	/**
+	 * Extracts product cost safely from incoming product payloads.
+	 */
+	function extractProductCost(item) {
+		if (!item) return 0;
+		var rawCost = item.CostPrice ?? item.costPrice ?? item.Cost ?? item.cost ?? item.PurchasePrice ?? item.purchasePrice ?? item.UnitCost ?? item.unitCost ?? 0;
+		var parsed = parseFloat(rawCost);
+		return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+	}
+
+	window.invoiceRuntimeCostMap = {};
+
+	function getRowCostKey(productId, variantId, barcode) {
+		return [
+			String(productId ?? '').trim(),
+			String(variantId ?? '').trim(),
+			String(barcode ?? '').trim()
+		].join('::');
+	}
+
+	function calculateInvoiceRuntimeProfit() {
+		var $rows = $('#invoiceTable tbody tr');
+		var totalItemsCount = 0;
+		var totalCost = 0;
+		var subTotal = 0;
+		var totalTax = 0;
+
+		$rows.each(function () {
+			var $tr = $(this);
+			var qty = parseFloat($tr.find('.lineqty').val()) || 0;
+			var unitPrice = parseFloat($tr.find('.currentPrice').val()) || 0;
+			var unitCost = parseFloat($tr.attr('data-unit-cost')) || 0;
+
+			var taxRate = 0;
+			var $taxPercent = $tr.find('.taxPercent');
+			if ($taxPercent.length > 0) {
+				taxRate = parseFloat($taxPercent.text()) || 0;
+			}
+
+			var lineAmount = unitPrice * qty;
+			var taxAmount = (lineAmount * taxRate) / 100;
+
+			totalItemsCount += qty;
+			totalCost += unitCost * qty;
+			subTotal += lineAmount;
+			totalTax += taxAmount;
+		});
+
+		var grandTotal = subTotal + totalTax;
+		var discountAmount = window.calculateDiscountAmount($('#discount').val(), grandTotal);
+		var netPayable = grandTotal - discountAmount;
+		var netRevenueExclTax = Math.max(0, subTotal - discountAmount);
+		var netProfit = netRevenueExclTax - totalCost;
+		var marginPercent = netRevenueExclTax > 0 ? (netProfit / netRevenueExclTax) * 100 : 0;
+
+		return {
+			rowCount: $rows.length,
+			totalItemsCount: totalItemsCount,
+			totalCost: totalCost,
+			subTotal: subTotal,
+			totalTax: totalTax,
+			grandTotal: grandTotal,
+			discountAmount: discountAmount,
+			netPayable: netPayable,
+			netRevenueExclTax: netRevenueExclTax,
+			netProfit: netProfit,
+			marginPercent: marginPercent
+		};
+	}
+
 	$('#addCustomer').on('click', async function () {
 		var result = await Utility.RequestAjax('/Account/_AddCustomerForm');
 		$('.modal-title-horizontal').html('Add New Customer');
@@ -439,6 +612,59 @@
 			submitInvoice();
 		});
 
+		// On-Demand Runtime Cost & Profit Inspection
+		$(document).on('click', '#btn-view-profit', function () {
+			var stats = calculateInvoiceRuntimeProfit();
+			if (stats.rowCount === 0) {
+				if (typeof Utility !== 'undefined' && Utility.infoMessage) {
+					Utility.infoMessage('Add items to the invoice first to calculate profit.');
+				} else {
+					alert('Add items to the invoice first to calculate profit.');
+				}
+				return;
+			}
+
+			var isProfit = stats.netProfit >= 0;
+			var profitBadgeClass = isProfit ? 'badge-success' : 'badge-danger';
+			var profitTextClass = isProfit ? 'text-success' : 'text-danger';
+			var profitLabel = isProfit ? 'Net Profit' : 'Net Loss';
+
+			var html = `
+				<div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+					<span class="font-weight-semibold text-muted">Items / Total Qty</span>
+					<span class="font-weight-bold">${stats.rowCount} lines (${stats.totalItemsCount} units)</span>
+				</div>
+				<div class="d-flex justify-content-between align-items-center mb-2">
+					<span class="text-muted">Sub Total (Excl. Tax)</span>
+					<span class="font-weight-semibold">${stats.subTotal.toFixed(2)}</span>
+				</div>
+				<div class="d-flex justify-content-between align-items-center mb-2">
+					<span class="text-muted">Applied Discount (${escapeHtml($('#discount').val().trim() || '0')})</span>
+					<span class="font-weight-semibold text-danger">- ${stats.discountAmount.toFixed(2)}</span>
+				</div>
+				<div class="d-flex justify-content-between align-items-center mb-2">
+					<span class="text-muted">Net Revenue (After Discount)</span>
+					<span class="font-weight-bold text-primary">${stats.netRevenueExclTax.toFixed(2)}</span>
+				</div>
+				<div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+					<span class="text-muted">Total Product Cost</span>
+					<span class="font-weight-bold text-warning-800">${stats.totalCost.toFixed(2)}</span>
+				</div>
+				<div class="p-3 rounded-lg d-flex justify-content-between align-items-center" style="background: ${isProfit ? 'rgba(16, 185, 129, 0.12)' : 'rgba(239, 68, 68, 0.12)'};">
+					<div>
+						<div class="font-size-xs text-uppercase font-weight-bold text-muted">${profitLabel}</div>
+						<div class="h4 font-weight-bold mb-0 ${profitTextClass}">${stats.netProfit.toFixed(2)}</div>
+					</div>
+					<span class="badge ${profitBadgeClass} badge-pill px-3 py-2 font-size-sm">
+						Margin: ${stats.marginPercent.toFixed(2)}%
+					</span>
+				</div>
+			`;
+
+			$('#invoiceProfitBody').html(html);
+			$('#invoiceProfitModal').modal('show');
+		});
+
 		// Global Keyboard Shortcuts for POS Efficiency
 		$(document).on('keydown', function (e) {
 			if (e.key === 'F2') {
@@ -470,7 +696,7 @@
 			const totalTax = parseFloat($('#totalTax').val()) || 0;
 			const grandTotal = parseFloat($('#grandTotal').val()) || 0;
 			const totalPayable = parseFloat($('#totalPayable').val()) || 0;
-			const discount = parseFloat($('#discount').val()) || 0;
+			const discount = window.calculateDiscountAmount($('#discount').val(), grandTotal);
 
 			const salesPersonId = $('#salesPerson').val() || null;
 			const tableId = $('#servingTable').val() || null;
@@ -539,6 +765,7 @@
 				},
 				success: function (data) {
 					$('#invoiceTable tbody').empty();
+					window.invoiceRuntimeCostMap = {};
 					$('#cashReceived').val('');
 					$('#discount').val('');
 					$('#balance').val('0.00');
@@ -567,7 +794,7 @@
 				categories.forEach(function (cat) {
 					html += `
 						<div class="col-md-3 col-sm-6 mb-2">
-							<button type="button" class="btn btn-success catBtn w-100 text-truncate" data-catid="${cat.CategoryId}">
+							<button type="button" class="btn btn-success catBtn w-100 text-truncate font-weight-semibold" data-catid="${cat.CategoryId}">
 								${cat.CategoryName}
 							</button>
 						</div>`;
@@ -589,7 +816,7 @@
 				subcategories.forEach(function (cat) {
 					html += `
 						<div class="col-md-3 col-sm-6 mb-2">
-							<button type="button" class="btn btn-info subcatBtn w-100 text-truncate" data-subcatid="${cat.SubCategoryId}">
+							<button type="button" class="btn btn-info subcatBtn w-100 text-truncate font-weight-semibold" data-subcatid="${cat.SubCategoryId}">
 								${cat.SubCategoryName}
 							</button>
 						</div>`;
@@ -620,6 +847,7 @@
 
 			const html = topProducts.slice(0, 5).map(p => {
 				const price = (p.CurrentPrice ?? p.PromotionPrice ?? p.SalesPrice ?? p.RetailPrice ?? 0);
+				const cost = extractProductCost(p);
 				const priceText = Number(price).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 				return `
@@ -631,10 +859,11 @@
 							data-variant-id="${p.VariantId || ''}"
 							data-sizename='${p.SizeName || ''}'
 							data-taxrate='${p.TaxRate || 0}'
+							data-cost='${cost}'
 							data-uomid='${p.Uomid || ''}'
 							data-subuomid='${p.SubUomid || ''}'
 							data-qty='${p.Qty ?? 0}'>
-							<h6 class="font-weight-semibold mb-1 text-dark" style="font-size: 13px;">
+							<h6 class="font-weight-semibold mb-1" style="font-size: 13px;">
 								${escapeHtml(p.ProductName ?? 'Unnamed')}
 							</h6>
 							<span class="badge badge-light text-primary font-weight-bold">$${priceText}</span>
@@ -655,6 +884,7 @@
 			const rows = allProducts.map(p => {
 				const stock = p.QoH ?? 0;
 				const price = p.CurrentPrice ?? p.PromotionPrice ?? p.SalesPrice ?? p.RetailPrice ?? 0;
+				const cost = extractProductCost(p);
 				const priceText = Number(price).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 				let stockClass = 'text-success';
@@ -662,20 +892,21 @@
 				else if (stock < 20) stockClass = 'text-warning';
 
 				const buttonHtml = stock > 0
-					? `<button class="btn btn-primary btn-sm product-add-btn"
+					? `<button class="btn btn-primary btn-sm product-add-btn rounded-pill px-3"
 								data-barcode="${p.BarCode || ''}"
 								data-product-id="${p.ProductId || ''}"
 								data-variant-id="${p.VariantId || ''}"
 								data-sizename="${p.SizeName || ''}"
 								data-product-name="${escapeHtml(p.ProductName ?? 'Unnamed')}"
 								data-price="${price}"
+								data-cost="${cost}"
 								data-taxrate="${p.TaxRate || 0}"
 								data-uomid="${p.Uomid || ''}"
 								data-subuomid="${p.SubUomid || ''}"
 								data-qty="${p.Qty ?? 0}">
 							<i class="icon-plus3 mr-1"></i>Add
 						</button>`
-					: `<button class="btn btn-light btn-sm" disabled>Out</button>`;
+					: `<button class="btn btn-light btn-sm rounded-pill px-3" disabled>Out</button>`;
 
 				return `
 					<tr>
@@ -703,7 +934,7 @@
 				departments.forEach(function (cat) {
 					html += `
 						<div class="col-md-3 col-sm-6 mb-2">
-							<button type="button" class="btn btn-primary w-100 depBtn text-truncate" data-depid="${cat.DepartmentId}">
+							<button type="button" class="btn btn-primary w-100 depBtn text-truncate font-weight-semibold" data-depid="${cat.DepartmentId}">
 								${cat.DepartmentName}
 							</button>
 						</div>`;
@@ -743,7 +974,7 @@
 							<strong>Invoice #${idx + 1}</strong> (${inv.Items.length} items)<br/>
 							<small class="text-muted">${inv.Date}</small>
 						</div>
-						<button class="btn btn-sm btn-primary font-weight-semibold" onclick="restoreHeldInvoice(${idx})">
+						<button class="btn btn-sm btn-primary font-weight-semibold rounded-pill px-3" onclick="restoreHeldInvoice(${idx})">
 							<i class="icon-undo mr-1"></i> Restore
 						</button>
 					</li>`;
@@ -776,6 +1007,7 @@
 					SubUomId: $tr.find('.subUomSelect').val() || '',
 					Qty: parseFloat($tr.find('.lineqty').val()) || 1,
 					CurrentPrice: parseFloat($tr.find('.currentPrice').val()) || 0,
+					CostPrice: parseFloat($tr.attr('data-unit-cost')) || 0,
 					TaxRate: parseFloat($tr.find('.taxPercent').text()) || 0,
 					TaxAmount: parseFloat($tr.find('.taxAmount').text()) || 0,
 					LineTotal: parseFloat($tr.find('.lineTotal').text()) || 0
@@ -800,6 +1032,7 @@
 			localStorage.setItem('heldInvoices', JSON.stringify(heldInvoices));
 
 			$('#invoiceTable tbody').empty();
+			window.invoiceRuntimeCostMap = {};
 			$('#cashReceived').val('');
 			$('#discount').val('');
 			$('#balance').val('0.00');
@@ -813,6 +1046,7 @@
 
 			const invoice = heldInvoices[index];
 			$('#invoiceTable tbody').empty();
+			window.invoiceRuntimeCostMap = {};
 
 			for (const item of invoice.Items) {
 				await appendRow(item, item.BarCode);
@@ -828,7 +1062,7 @@
 			heldInvoices.splice(index, 1);
 			localStorage.setItem('heldInvoices', JSON.stringify(heldInvoices));
 			$('#heldInvoicesModal').modal('hide');
-			
+
 			holdMode = true;
 			$('#btn-submit-hold').html('<i class="icon-pause2 mr-1"></i> Hold/UnHold');
 			$('#barCode').focus();
@@ -845,6 +1079,7 @@
 				ProductName: $btn.data('product-name'),
 				TaxRate: $btn.data('taxrate'),
 				CurrentPrice: parseFloat($btn.data('price')),
+				CostPrice: parseFloat($btn.data('cost')) || 0,
 				Uomid: $btn.data('uomid'),
 				SubUomid: $btn.data('subuomid'),
 				Qty: $btn.data('qty')
@@ -861,6 +1096,7 @@
 				SizeName: $tile.data('sizename'),
 				ProductName: $tile.find('h6').text().trim(),
 				CurrentPrice: parseFloat($tile.find('span').text().replace(/[^0-9.]/g, '')),
+				CostPrice: parseFloat($tile.data('cost')) || 0,
 				TaxRate: $tile.data('taxrate'),
 				Uomid: $tile.data('uomid'),
 				SubUomid: $tile.data('subuomid'),
@@ -974,7 +1210,12 @@
 
 		$(document).on('click', '.removeRow', function (e) {
 			e.preventDefault();
-			$(this).closest('tr').remove();
+			var $tr = $(this).closest('tr');
+			var costKey = $tr.attr('data-cost-key');
+			if (costKey && window.invoiceRuntimeCostMap[costKey]) {
+				delete window.invoiceRuntimeCostMap[costKey];
+			}
+			$tr.remove();
 			setTotalPrice();
 		});
 
@@ -984,6 +1225,7 @@
 
 		async function appendRow(result, incomingBarcode) {
 			let unitPrice = parseFloat(result.CurrentPrice || result.RetailPrice) || 0;
+			let unitCost = extractProductCost(result);
 			let taxRate = parseFloat(result.TaxRate) || 0;
 
 			let rawQty = result.Qty;
@@ -1008,7 +1250,7 @@
 				qty = 1;
 				isOutOfStock = true;
 			} else {
-				qty = parseFloat(rawQty) || 1;
+				qty = 1;
 			}
 
 			let assignedSubUomId = result.SubUomId || result.SubUomid || result.subUomId || result.subuomid || '';
@@ -1020,6 +1262,13 @@
 			let initialFactor = dropdownData.initialFactor;
 
 			let baseUnitPrice = calculateBaseUnitPrice(unitPrice, initialFactor);
+			let baseUnitCost = calculateBaseUnitPrice(unitCost, initialFactor);
+
+			let costKey = getRowCostKey(result.ProductId, result.VariantId, incomingBarcode);
+			window.invoiceRuntimeCostMap[costKey] = {
+				baseUnitCost: baseUnitCost,
+				unitCost: unitCost
+			};
 
 			let lineAmount = unitPrice * qty;
 			let taxAmount = (lineAmount * taxRate) / 100;
@@ -1031,7 +1280,7 @@
 
 			if (enableTax) {
 				row = `
-				<tr class="${rowClass}" data-base-unit-price="${baseUnitPrice}" data-current-factor="${initialFactor}">
+				<tr class="${rowClass}" data-base-unit-price="${baseUnitPrice}" data-base-unit-cost="${baseUnitCost}" data-unit-cost="${unitCost}" data-cost-key="${escapeHtml(costKey)}" data-current-factor="${initialFactor}">
 					<td class="pl-2 font-weight-semibold" data-productId="${result.ProductId}" data-barcode="${incomingBarcode}" data-variantId="${result.VariantId}">
 						${result.ProductName}
 					</td>
@@ -1058,7 +1307,7 @@
 				</tr>`;
 			} else {
 				row = `
-				<tr class="${rowClass}" data-base-unit-price="${baseUnitPrice}" data-current-factor="${initialFactor}">
+				<tr class="${rowClass}" data-base-unit-price="${baseUnitPrice}" data-base-unit-cost="${baseUnitCost}" data-unit-cost="${unitCost}" data-cost-key="${escapeHtml(costKey)}" data-current-factor="${initialFactor}">
 					<td class="pl-2 font-weight-semibold" data-productId="${result.ProductId}" data-barcode="${incomingBarcode}" data-variantId="${result.VariantId}">
 						${result.ProductName}
 					</td>
@@ -1128,6 +1377,15 @@
 			row.attr('data-base-unit-price', baseUnitPrice);
 		}
 
+		let baseUnitCost = parseFloat(row.attr('data-base-unit-cost')) || 0;
+		let newUnitCost = baseUnitCost * newFactor;
+		row.attr('data-unit-cost', newUnitCost);
+
+		let costKey = row.attr('data-cost-key');
+		if (costKey && window.invoiceRuntimeCostMap[costKey]) {
+			window.invoiceRuntimeCostMap[costKey].unitCost = newUnitCost;
+		}
+
 		let newUnitPrice = baseUnitPrice * newFactor;
 		row.find('.currentPrice').val(newUnitPrice.toFixed(2));
 		row.attr('data-current-factor', newFactor);
@@ -1192,8 +1450,8 @@
 
 		let grandTotal = totalAmount + totalTax;
 
-		let discount = parseFloat($('#discount').val()) || 0;
-		if (discount > grandTotal) discount = grandTotal;
+		// Generic flat or % discount calculation
+		let discount = window.calculateDiscountAmount($('#discount').val(), grandTotal);
 
 		let payable = grandTotal - discount;
 

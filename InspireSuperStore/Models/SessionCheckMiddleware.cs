@@ -22,6 +22,8 @@ namespace InspireSuperStore.Models
                 || path== "/license/licenseactivation"
                 || path == "/license/generatekey"
                 || path == "/license/activatelicense"
+                || path == "/license/generatekeyview"
+
 
 
                 )

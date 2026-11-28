@@ -7,34 +7,85 @@
 	Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<!-- Page Header / Crumb Area -->
-<div class="page-header page-header-light  border-0 shadow-sm mb-4" style="background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%); border-radius: 12px;">
-	<div class="page-header-content header-elements-md-inline py-3 px-4">
-		<div class="d-flex align-items-center justify-content-between w-100">
-				<div class="d-flex align-items-center">
-					<!-- Icon Wrapper with Soft Tint -->
-					<div class="mr-3 rounded-circle p-2 d-flex align-items-center justify-content-center shadow-sm" style="width: 48px; height: 48px; background-color: rgba(33, 150, 243, 0.1); border: 1px solid rgba(33, 150, 243, 0.2);">
-						<i class="icon-cube2 text-primary font-size-xl"></i>
-					</div>
+<style>
+	.prod-header-card {
+		background: linear-gradient(135deg, #ffffff 0%, #eff6ff 55%, #f0fdfa 100%);
+		border-radius: 14px;
+		box-shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.12);
+	}
 
-					<!-- Title & Breadcrumb -->
-					<div>
-						<h4 class="font-weight-extrabold mb-1" style="letter-spacing: -0.5px;">Inventory Products</h4>
-						<div class="breadcrumb bg-transparent p-0 mb-0 font-size-sm">
-							<a href="/" class="breadcrumb-item text-muted"><i class="icon-home2 mr-1"></i> Home</a>
-							<span class="breadcrumb-item active font-weight-semibold text-primary">Products Management</span>
-						</div>
+	.prod-hero-icon {
+		width: 48px;
+		height: 48px;
+		border-radius: 14px;
+		background: linear-gradient(135deg, #2563eb 0%, #0d9488 100%);
+		color: #ffffff;
+		box-shadow: 0 8px 18px -4px rgba(37, 99, 235, 0.4);
+	}
+
+	.btn-add-new-colorful {
+		background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+		border: none;
+		color: #ffffff !important;
+		transition: transform 0.2s ease, box-shadow 0.2s ease;
+	}
+
+	.btn-add-new-colorful:hover {
+		transform: translateY(-2px);
+		box-shadow: 0 8px 18px -4px rgba(79, 70, 229, 0.45) !important;
+	}
+
+	.prod-main-card {
+		border-radius: 16px;
+		border: 1px solid rgba(226, 232, 240, 0.9);
+		box-shadow: 0 10px 28px -10px rgba(15, 23, 42, 0.12);
+		overflow: hidden;
+	}
+
+	.prod-card-top {
+		background: linear-gradient(90deg, #2563eb 0%, #0d9488 45%, #8b5cf6 75%, #ec4899 100%);
+		height: 4px;
+		width: 100%;
+	}
+
+	.transition-hover {
+		transition: all 0.2s ease-in-out;
+	}
+
+	.transition-hover:hover {
+		background-color: #e0f2fe !important;
+		transform: translateY(-2px);
+	}
+</style>
+
+<!-- Page Header / Crumb Area -->
+<div class="page-header page-header-light border-0 mb-3">
+	<div class="page-header-content header-elements-md-inline py-3 prod-header-card px-4 mx-3 mt-3">
+		<div class="d-flex align-items-center justify-content-between w-100 flex-wrap">
+			<div class="d-flex align-items-center">
+				<!-- Icon Wrapper -->
+				<div class="mr-3 d-flex align-items-center justify-content-center prod-hero-icon">
+					<i class="icon-cube2 font-size-lg"></i>
+				</div>
+
+				<!-- Title & Breadcrumb -->
+				<div>
+					<h4 class="font-weight-bold text-dark mb-1" style="letter-spacing: -0.4px;">Inventory Products</h4>
+					<div class="breadcrumb bg-transparent p-0 mb-0 font-size-sm">
+						<a href="/" class="breadcrumb-item text-muted"><i class="icon-home2 mr-1"></i> Home</a>
+						<span class="breadcrumb-item active font-weight-semibold text-primary">Products Management</span>
 					</div>
 				</div>
-			
+			</div>
+
 			<!-- Add Dropdown Action -->
-			<div class="header-elements">
+			<div class="header-elements mt-2 mt-md-0">
 				<div class="list-icons">
 					<div class="dropdown">
-						<a href="#" class="btn btn-primary font-weight-semibold dropdown-toggle shadow-xs" data-toggle="dropdown">
+						<a href="#" class="btn btn-add-new-colorful btn-sm font-weight-semibold rounded-pill px-3 dropdown-toggle shadow-sm" data-toggle="dropdown">
 							<i class="icon-plus3 mr-1"></i> Add New
 						</a>
-						<div class="dropdown-menu dropdown-menu-right shadow-lg border-0 p-3" style="width: 300px; border-radius: 12px;">
+						<div class="dropdown-menu dropdown-menu-right shadow-lg border-0 p-3" style="width: 300px; border-radius: 14px;">
 							<div class="row no-gutters text-center">
 								<div class="col-6 pr-1">
 									<a href="#" class="d-block text-default bg-light rounded p-3 addProduct text-decoration-none transition-hover">
@@ -58,24 +109,36 @@
 </div>
 
 <!-- Content Area -->
-<div class="content pt-0">
+<div class="content pt-2">
 
 	<!-- Responsive Table Card -->
-	<div class="card shadow-sm border-0 theme-color" style="border-radius: 12px; overflow: hidden; ">
-		
+	<div class="card prod-main-card border-0 theme-color">
+		<div class="prod-card-top"></div>
+
 		<!-- Card Header with Branch Filter -->
 		<div class="card-header header-elements-inline py-3 border-bottom">
-			<h5 class="card-title font-weight-bold text-dark mb-0"><i class="icon-list3 mr-2 text-primary"></i> Product Catalog</h5>
-			
+			<div class="d-flex align-items-center">
+				<span class="rounded-circle p-2 mr-2 d-flex align-items-center justify-content-center" style="width: 34px; height: 34px; background: rgba(37, 99, 235, 0.14);">
+					<i class="icon-list3 text-primary"></i>
+				</span>
+				<h5 class="card-title font-weight-bold mb-0">Product Catalog</h5>
+			</div>
+
 			<div class="header-elements">
-				@if (CheckPermissions.HasAnyRole(UserRolesConstants.Admin) && AppDataUtility.SessionUser.Person.Branch.IsMasterBranch == true)
+				@if (CheckPermissions.HasAnyRole(UserRolesConstants.Admin) && AppDataUtility.SessionUser?.Person?.Branch?.IsMasterBranch == true)
 				{
 					<div class="form-group mb-0">
-						<select class="form-control form-control-sm font-weight-semibold" style="min-width: 200px;">
-							<option>Select Branch</option>
-							@foreach (var item in Model.Branches)
+						<select id="branchFilterSelect" class="form-control form-control-sm font-weight-semibold" style="min-width: 200px;">
+							<option value="">All Branches</option>
+							@if (Model?.Branches != null)
 							{
-								<option value="@item.BranchId">@item.BranchName</option>
+								@foreach (var item in Model.Branches)
+								{
+									if (item != null)
+									{
+										<option value="@item.BranchId">@item.BranchName</option>
+									}
+								}
 							}
 						</select>
 					</div>
@@ -86,7 +149,7 @@
 		<!-- Table View -->
 		<div class="table-responsive">
 			<table id="ProductTable" class="table table-bordered table-striped table-hover align-middle mb-0">
-				<thead class=" font-weight-semibold text-uppercase small text-muted">
+				<thead class="font-weight-semibold text-uppercase small">
 					<tr>
 						<th class="text-center" style="width: 60px;">Id</th>
 						<th>Product Name</th>
@@ -110,203 +173,244 @@
 </div>
 <!-- /content area -->
 
-<style>
-	.transition-hover {
-		transition: all 0.2s ease-in-out;
-	}
-	.transition-hover:hover {
-		background-color: #e3f2fd !important;
-		transform: translateY(-2px);
-	}
-</style>
 <script>
-	$(document).ready(function() {
-
-
-		window.ProductTable = new DataTable('#ProductTable', {
-			processing: true,
-			serverSide: true,
-			ajax: {
-			url:	'/Products/GetProducts',
-			method:'POST',
-		dataSrc:'data'
-			},
-			order: [[0, 'asc']],
-		 columns: [
-					{ data: 'ProductId',visible:false
+	$(document).ready(function () {
+		if (!$.fn.DataTable.isDataTable('#ProductTable')) {
+			window.ProductTable = new DataTable('#ProductTable', {
+				processing: true,
+				serverSide: true,
+				ajax: {
+					url: '/Products/GetProducts',
+					method: 'POST',
+					data: function (d) {
+						var branchId = $('#branchFilterSelect').val();
+						if (branchId) {
+							d.branchId = branchId;
+						}
 					},
-					{ data: 'ProductName' },
-					{ data: 'BrandName',
-					  className: 'text-center'
+					dataSrc: function (json) {
+						if (!json || !Array.isArray(json.data)) {
+							return [];
+						}
+						return json.data;
 					},
-					{ data: 'ModelName',
-					  className: 'text-center'
-					},
-					{ data: 'SubCategoryName',
-					  className: 'text-center'
-					},
-					{ data: 'Qoh',
-							  className: 'text-center',
-
-					},
-					{ data: 'CreatedOn',
-							  className: 'text-center',
-					 render: function(data, type, row, meta) {
-					return new Date(data).toLocaleDateString();
-					 }
-					},
-					{ data: 'IsActive' ,
-					className:'text-center',
-					 render: function(data, type, row, meta) {
-						return `<input type="checkbox" class="form-input-styled activeUnactive" ${data ? 'checked' : ''} data-value="${row.ProductId}" />`;
-					 }
-
-					},
-					{ data: 'Action',orderable: false,
-					render: function(data, type, row, meta) {
-
-				return `
-
-					<a href="/Products/EditProduct?productId=${row.ProductId}" class="list-icons-item text-primary-600 edit" data-value="${row.ProductId}">
-						<i class="icon-pencil7"></i>
-					</a>
-
-				`;
-
+					error: function (xhr, error, code) {
+						console.error('DataTables Error:', xhr && xhr.responseText ? xhr.responseText : error);
 					}
-
-
-
+				},
+				order: [[0, 'asc']],
+				columns: [
+					{ data: 'ProductId', visible: false },
+					{
+						data: 'ProductName',
+						render: function (data) {
+							return `<span class="font-weight-semibold">${data ?? '-'}</span>`;
+						}
 					},
+					{
+						data: 'BrandName',
+						className: 'text-center',
+						render: function (data) {
+							return data ? `<span class="badge badge-flat border-primary text-primary px-2 py-1">${data}</span>` : '<span class="text-muted">-</span>';
+						}
+					},
+					{
+						data: 'ModelName',
+						className: 'text-center',
+						render: function (data) {
+							return data ?? '-';
+						}
+					},
+					{
+						data: 'SubCategoryName',
+						className: 'text-center',
+						render: function (data) {
+							return data ? `<span class="badge badge-flat border-info text-info px-2 py-1">${data}</span>` : '<span class="text-muted">-</span>';
+						}
+					},
+					{
+						data: 'Qoh',
+						className: 'text-center',
+						render: function (data) {
+							var qohVal = (data === null || data === undefined || data === '') ? 0 : data;
+							return `<span class="font-weight-bold text-teal">${qohVal}</span>`;
+						}
+					},
+					{
+						data: 'CreatedOn',
+						className: 'text-center',
+						render: function (data) {
+							if (!data) return '-';
+							var parsedDate = new Date(data);
+							return isNaN(parsedDate.getTime()) ? '-' : parsedDate.toLocaleDateString();
+						}
+					},
+					{
+						data: 'IsActive',
+						className: 'text-center',
+						render: function (data, type, row) {
+							var prodId = (row && row.ProductId !== undefined && row.ProductId !== null) ? row.ProductId : '';
+							var isChecked = Boolean(data) ? 'checked' : '';
+							return `<input type="checkbox" class="form-input-styled activeUnactive" ${isChecked} data-value="${prodId}" />`;
+						}
+					},
+					{
+						data: 'Action',
+						orderable: false,
+						className: 'text-center',
+						render: function (data, type, row) {
+							var prodId = (row && row.ProductId !== undefined && row.ProductId !== null) ? row.ProductId : '';
+							return `
+								<a href="/Products/EditProduct?productId=${encodeURIComponent(prodId)}" class="list-icons-item text-primary-600 edit" data-value="${prodId}" title="Edit Product">
+									<i class="icon-pencil7"></i>
+								</a>
+							`;
+						}
+					}
+				]
+			});
+		}
 
-		],
-	error: function (xhr, error, code) {
-		console.error('DataTables Error:', xhr.responseText);
-	}
+		$('#branchFilterSelect').on('change', function () {
+			if (window.ProductTable && typeof window.ProductTable.ajax === 'object') {
+				window.ProductTable.ajax.reload();
+			}
 		});
 
+		$('.addProduct').on('click', function (e) {
+			e.preventDefault();
+			$.ajax({
+				url: '/Products/_AddProductForm',
+				method: 'POST',
+				success: function (html) {
+					$('.full-modal-title').html('Add Product');
+					$('.full-modal-body').html(html);
+					$('#modal_full').modal({
+						backdrop: 'static',
+						keyboard: false
+					});
+				},
+				error: function (err) {
+					console.error('Error loading Add Product form:', err);
+					if (typeof Utility !== 'undefined' && Utility.failMessage) {
+						Utility.failMessage('Failed to load Add Product form.');
+					}
+				}
+			});
+		});
 
+		$('.addService').on('click', function (e) {
+			e.preventDefault();
+			$.ajax({
+				url: '/Products/_AddServiceForm',
+				method: 'POST',
+				success: function (html) {
+					$('.full-modal-title').html('Add Service');
+					$('.full-modal-body').html(html);
+					$('#modal_full').modal({
+						backdrop: 'static',
+						keyboard: false
+					});
+				},
+				error: function (err) {
+					console.error('Error loading Add Service form:', err);
+					if (typeof Utility !== 'undefined' && Utility.failMessage) {
+						Utility.failMessage('Failed to load Add Service form.');
+					}
+				}
+			});
+		});
+
+		$(document).on('click', '.view', function (e) {
+			e.preventDefault();
+			var rawId = $(this).attr('data-value');
+			var id = (rawId === null || rawId === undefined) ? '' : String(rawId).trim();
+			if (!id) return;
+
+			$.ajax({
+				url: '/Business/GetOrganization/' + encodeURIComponent(id),
+				method: 'POST',
+				data: { ProductId: id },
+				success: function (html) {
+					$('.large-modal-title').html('View Organization');
+					$('.large-modal-body').html(html);
+					$('#modal_large').modal('show');
+				},
+				error: function (err) {
+					console.error('Error loading organization details:', err);
+				}
+			});
+		});
+
+		$(document).on('click', '.remove', function (e) {
+			e.preventDefault();
+			var rawId = $(this).attr('data-value');
+			var id = (rawId === null || rawId === undefined) ? '' : String(rawId).trim();
+			if (!id) return;
+
+			$.ajax({
+				url: '/Business/RemoveOrganization',
+				method: 'POST',
+				data: { OrganizationId: id },
+				success: function () {
+					if (typeof Utility !== 'undefined' && Utility.successMessage) {
+						Utility.successMessage('Record Updated');
+					}
+					if (window.ProductTable && typeof window.ProductTable.ajax === 'object') {
+						window.ProductTable.ajax.reload(null, false);
+					}
+				},
+				error: function (err) {
+					console.error('Error removing organization:', err);
+					if (typeof Utility !== 'undefined' && Utility.failMessage) {
+						Utility.failMessage('Failed to remove record.');
+					}
+				}
+			});
+		});
+
+		$(document).on('change', '.activeUnactive', function () {
+			var $checkbox = $(this);
+			var rawId = $checkbox.attr('data-value');
+			var id = (rawId === null || rawId === undefined) ? '' : String(rawId).trim();
+			if (!id) return;
+
+			var formData = {
+				ProductId: id,
+				IsActive: $checkbox.is(':checked')
+			};
+
+			$.ajax({
+				url: '/Products/ActiveUnactive',
+				method: 'POST',
+				data: formData,
+				success: function (result) {
+					var status = (result && result.statusCode !== undefined && result.statusCode !== null)
+						? String(result.statusCode)
+						: '';
+
+					if (status === '200') {
+						if (typeof Utility !== 'undefined' && Utility.successMessage) {
+							Utility.successMessage('Record Updated');
+						}
+						setTimeout(function () {
+							location.reload();
+						}, 1000);
+					} else {
+						$checkbox.prop('checked', !$checkbox.is(':checked'));
+						if (typeof Utility !== 'undefined' && Utility.failMessage) {
+							Utility.failMessage('Some issue in Updating Record');
+						}
+					}
+				},
+				error: function (err) {
+					console.error('Error updating product status:', err);
+					$checkbox.prop('checked', !$checkbox.is(':checked'));
+					if (typeof Utility !== 'undefined' && Utility.failMessage) {
+						Utility.failMessage('Some issue in Updating Record');
+					}
+				}
+			});
+		});
 	});
-
-</script>
-<script>
-		$(document).ready(function(){
-			$('.addProduct').click(function(e){
-
-				e.preventDefault();
-				$.ajax({
-					url:'/Products/_AddProductForm',
-					method:'POST',
-					success:function(e){
-						$('.full-modal-title').html('Add Product');
-						$('.full-modal-body').html(e);
-						$('#modal_full').modal(
-						{
-						 backdrop: 'static',
-							keyboard: false
-						}
-						);
-					}
-				})
-			});
-			$('.addService').click(function(e){
-
-				e.preventDefault();
-				$.ajax({
-					url:'/Products/_AddServiceForm',
-					method:'POST',
-					success:function(e){
-						$('.full-modal-title').html('Add Service');
-						$('.full-modal-body').html(e);
-						$('#modal_full').modal(
-						{
-						 backdrop: 'static',
-							keyboard: false
-						}
-						);
-					}
-				})
-			});
-			$(document).on('click', '.view', function (e) {
-					e.preventDefault();
-					var Id = $(this).attr('data-value');
-					var formData={
-					ProductId:Id
-					}
-					$.ajax({
-						url:'/Business/GetOrganization/'+Id,
-						method:'POST',
-						data:formData,
-						success:function(e){
-							debugger
-							$('.large-modal-title').html('View Organization');
-							$('.large-modal-body').html(e);
-							$('#modal_large').modal('show');
-						}
-					})
-				});
-				// 	$(document).on('click', '.edit', function (e) {
-				// 	e.preventDefault();
-				// 	var Id = $(this).attr('data-value');
-				// 	var formData={
-				// 	ProductId:Id
-				// 	}
-				// 	$.ajax({
-				// 		url:'/Products/EditProduct',
-				// 		method:'POST',
-				// 		data:formData,
-				// 		success:function(e){
-				// 			console.log(e);
-				// 			debugger
-				// 			$('.large-modal-title').html('Edit Organization');
-				// 			$('.large-modal-body').html(e);
-				// 			$('#modal_large').modal('show');
-				// 		}
-				// 	})
-				// });
-
-	$(document).on('click', '.remove', function (e) {
-					e.preventDefault();
-					var Id = $(this).attr('data-value');
-					var formData={
-					OrganizationId:Id
-					}
-					$.ajax({
-						url:'/Business/RemoveOrganization',
-						method:'POST',
-						data:formData,
-						success:function(e){
-									Utility.successMessage('Record Added');
-						ProductTable.ajax.reload(null, false);
-						  }
-					})
-				});
-				$(document).on('click', '.activeUnactive', function (e) {
-					var Id = $(this).attr('data-value');
-					var formData={
-					ProductId:Id,
-						IsActive: $(this).is(':checked')
-						}
-					$.ajax({
-						url:'/Products/ActiveUnactive',
-						method:'POST',
-						data:formData,
-						success:function(result){
-								if(result.statusCode==='200'){
-									Utility.successMessage('Record Updated');
-									setTimeout(function(){
-										location.reload();
-
-									},1000)
-								}
-								else{
-									Utility.failMessage('Some issue in Updating Record');
-
-								}
-						}
-					})
-				});
-
-
-		})
 </script>

@@ -4,10 +4,10 @@
 	<meta charset="utf-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
 	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-	<title>Inspire Nation MarketAPP</title>
+	<title>Inspire Nation MarketAPP — Sign In</title>
 
 	<!-- Global stylesheets -->
-	<link href="https://fonts.googleapis.com/css?family=Roboto:400,300,100,500,700,900" rel="stylesheet" type="text/css">
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 	<link href="~/global_assets/css/icons/icomoon/styles.css" rel="stylesheet" type="text/css">
 	<link href="~/assets/css/bootstrap.min.css" rel="stylesheet" type="text/css">
 	<link href="~/assets/css/bootstrap_limitless.min.css" rel="stylesheet" type="text/css">
@@ -15,303 +15,764 @@
 	<link href="~/assets/css/components.min.css" rel="stylesheet" type="text/css">
 	<link href="~/assets/css/colors.min.css" rel="stylesheet" type="text/css">
 	<!-- /global stylesheets -->
+
 	<!-- Core JS files -->
 	<script src="~/global_assets/js/main/jquery.min.js"></script>
 	<script src="~/global_assets/js/main/bootstrap.bundle.min.js"></script>
 	<script src="~/global_assets/js/plugins/loaders/blockui.min.js"></script>
 	<script src="~/global_assets/js/plugins/ui/ripple.min.js"></script>
 	<!-- /core JS files -->
+
 	<!-- Theme JS files -->
 	<script src="~/global_assets/js/plugins/forms/validation/validate.min.js"></script>
 	<script src="~/global_assets/js/plugins/forms/styling/uniform.min.js"></script>
-
-	<script src="~/global_assets/js/demo_pages/login_validation.js"></script>
 	<script src="~/assets/utility.js"></script>
 	<script src="~/global_assets/js/plugins/notifications/jgrowl.min.js"></script>
 	<script src="~/global_assets/js/plugins/notifications/noty.min.js"></script>
-
 	<script src="~/assets/js/app.js"></script>
 	<script src="~/global_assets/js/demo_pages/extra_jgrowl_noty.js"></script>
 	<!-- /theme JS files -->
 
+	<style>
+		:root {
+			--brand-primary: #4f46e5;
+			--brand-secondary: #ec4899;
+			--brand-accent: #06b6d4;
+			--text-dark: #0f172a;
+			--text-muted: #64748b;
+			--border-light: #e2e8f0;
+		}
+
+		* {
+			box-sizing: border-box;
+		}
+
+		body {
+			font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+			margin: 0;
+			background: #f8fafc;
+			color: var(--text-dark);
+		}
+
+		.login-page {
+			display: flex;
+			min-height: 100vh;
+			width: 100%;
+			overflow-x: hidden;
+		}
+
+		/* Left Hero Showcase Panel */
+		.login-hero-panel {
+			flex: 1.15;
+			position: relative;
+			display: flex;
+			flex-direction: column;
+			justify-content: space-between;
+			padding: 48px 56px;
+			color: #ffffff;
+			background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 38%, #312e81 70%, #701a75 100%);
+			overflow: hidden;
+		}
+
+		/* Subtle background texture blend */
+		.login-hero-panel::before {
+			content: '';
+			position: absolute;
+			inset: 0;
+			background-image: url('/global_assets/images/login-bg.jpg');
+			background-size: cover;
+			background-position: center;
+			opacity: 0.16;
+			mix-blend-mode: luminosity;
+			pointer-events: none;
+		}
+
+		/* Animated ambient glow blobs */
+		.glow-orb {
+			position: absolute;
+			border-radius: 50%;
+			filter: blur(80px);
+			opacity: 0.55;
+			pointer-events: none;
+			animation: floatOrb 12s ease-in-out infinite alternate;
+		}
+
+		.glow-orb-1 {
+			width: 380px;
+			height: 380px;
+			background: #4f46e5;
+			top: -90px;
+			left: -80px;
+		}
+
+		.glow-orb-2 {
+			width: 340px;
+			height: 340px;
+			background: #ec4899;
+			bottom: -80px;
+			right: -60px;
+			animation-delay: -4s;
+		}
+
+		.glow-orb-3 {
+			width: 240px;
+			height: 240px;
+			background: #06b6d4;
+			top: 42%;
+			right: 18%;
+			opacity: 0.35;
+			animation-delay: -8s;
+		}
+
+		@@keyframes floatOrb {
+			0% { transform: translate(0, 0) scale(1); }
+			100% { transform: translate(25px, -25px) scale(1.08); }
+		}
+
+		.hero-top,
+		.hero-center,
+		.hero-bottom {
+			position: relative;
+			z-index: 2;
+		}
+
+		/* Brand Pill */
+		.brand-badge {
+			display: inline-flex;
+			align-items: center;
+			gap: 12px;
+			padding: 8px 16px 8px 10px;
+			background: rgba(255, 255, 255, 0.1);
+			border: 1px solid rgba(255, 255, 255, 0.18);
+			backdrop-filter: blur(12px);
+			border-radius: 999px;
+		}
+
+		.brand-icon-box {
+			width: 36px;
+			height: 36px;
+			border-radius: 50%;
+			background: linear-gradient(135deg, #06b6d4, #6366f1, #ec4899);
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			color: #fff;
+			font-size: 16px;
+			box-shadow: 0 4px 14px rgba(99, 102, 241, 0.45);
+		}
+
+		.brand-badge span {
+			font-weight: 700;
+			font-size: 0.92rem;
+			letter-spacing: 0.3px;
+			color: #fff;
+		}
+
+		/* Hero Headline */
+		.hero-center {
+			max-width: 560px;
+			margin: 32px 0;
+		}
+
+		.hero-eyebrow {
+			display: inline-block;
+			font-size: 0.78rem;
+			font-weight: 700;
+			text-transform: uppercase;
+			letter-spacing: 1.4px;
+			color: #38bdf8;
+			margin-bottom: 14px;
+		}
+
+		.hero-center h1 {
+			font-weight: 800;
+			font-size: 2.85rem;
+			line-height: 1.15;
+			margin-bottom: 18px;
+			letter-spacing: -0.02em;
+			color: #ffffff;
+		}
+
+		.dynamic-line {
+			font-size: 1.35rem;
+			font-weight: 500;
+			color: rgba(255, 255, 255, 0.88);
+			display: flex;
+			align-items: center;
+			flex-wrap: wrap;
+			gap: 10px;
+			margin-bottom: 28px;
+		}
+
+		.changing-badge {
+			display: inline-flex;
+			align-items: center;
+			gap: 8px;
+			padding: 6px 16px;
+			border-radius: 12px;
+			background: rgba(255, 255, 255, 0.12);
+			border: 1px solid rgba(255, 255, 255, 0.2);
+			backdrop-filter: blur(10px);
+			font-weight: 700;
+			font-size: 1.25rem;
+			box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+		}
+
+		.fade-in-word {
+			animation: popWord 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+		}
+
+		@@keyframes popWord {
+			0% {
+				opacity: 0;
+				transform: translateY(8px) scale(0.96);
+			}
+			100% {
+				opacity: 1;
+				transform: translateY(0) scale(1);
+			}
+		}
+
+		/* Feature Chips Grid */
+		.feature-pills {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 10px;
+			margin-bottom: 32px;
+		}
+
+		.feature-pill {
+			display: inline-flex;
+			align-items: center;
+			gap: 8px;
+			padding: 8px 14px;
+			border-radius: 10px;
+			background: rgba(15, 23, 42, 0.45);
+			border: 1px solid rgba(255, 255, 255, 0.12);
+			font-size: 0.85rem;
+			font-weight: 500;
+			color: #e2e8f0;
+		}
+
+		.feature-pill i {
+			font-size: 15px;
+		}
+
+		/* Hero CTA Buttons */
+		.hero-actions {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 12px;
+		}
+
+		.btn-hero-glass {
+			background: rgba(255, 255, 255, 0.12);
+			border: 1px solid rgba(255, 255, 255, 0.25);
+			color: #fff;
+			padding: 10px 20px;
+			border-radius: 10px;
+			font-weight: 600;
+			font-size: 0.9rem;
+			transition: all 0.25s ease;
+			display: inline-flex;
+			align-items: center;
+			gap: 8px;
+			text-decoration: none;
+		}
+
+		.btn-hero-glass:hover {
+			background: rgba(255, 255, 255, 0.22);
+			color: #fff;
+			transform: translateY(-1px);
+			text-decoration: none;
+		}
+
+		.btn-hero-solid {
+			background: #ffffff;
+			color: #1e1b4b;
+			padding: 10px 22px;
+			border-radius: 10px;
+			font-weight: 700;
+			font-size: 0.9rem;
+			box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+			transition: all 0.25s ease;
+			display: inline-flex;
+			align-items: center;
+			gap: 8px;
+			text-decoration: none;
+		}
+
+		.btn-hero-solid:hover {
+			background: #f1f5f9;
+			color: #312e81;
+			transform: translateY(-1px);
+			text-decoration: none;
+		}
+
+		.hero-bottom {
+			font-size: 0.82rem;
+			color: rgba(255, 255, 255, 0.65);
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+		}
+
+		/* Right Form Panel */
+		.login-form-panel {
+			flex: 0.85;
+			min-width: 460px;
+			background: #ffffff;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			padding: 40px 32px;
+			position: relative;
+		}
+
+		.login-form-container {
+			width: 100%;
+			max-width: 410px;
+		}
+
+		.form-header {
+			margin-bottom: 28px;
+		}
+
+		.form-logo-mark {
+			width: 52px;
+			height: 52px;
+			border-radius: 14px;
+			background: linear-gradient(135deg, #4f46e5 0%, #9333ea 50%, #ec4899 100%);
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			color: #fff;
+			font-size: 24px;
+			margin-bottom: 18px;
+			box-shadow: 0 12px 24px -6px rgba(99, 102, 241, 0.45);
+		}
+
+		.form-header h2 {
+			font-weight: 800;
+			font-size: 1.75rem;
+			color: var(--text-dark);
+			margin-bottom: 6px;
+			letter-spacing: -0.02em;
+		}
+
+		.form-header p {
+			color: var(--text-muted);
+			font-size: 0.94rem;
+			margin: 0;
+		}
+
+		/* Modern Inputs */
+		.modern-label {
+			font-size: 0.82rem;
+			font-weight: 600;
+			color: #334155;
+			margin-bottom: 6px;
+			display: block;
+		}
+
+		.input-wrapper {
+			position: relative;
+		}
+
+		.input-wrapper .field-icon {
+			position: absolute;
+			left: 14px;
+			top: 50%;
+			transform: translateY(-50%);
+			color: #94a3b8;
+			font-size: 17px;
+			transition: color 0.2s ease;
+			pointer-events: none;
+		}
+
+		.modern-input {
+			height: 48px;
+			padding-left: 44px;
+			padding-right: 44px;
+			border-radius: 12px;
+			border: 1.5px solid var(--border-light);
+			background-color: #f8fafc;
+			font-size: 0.95rem;
+			color: var(--text-dark);
+			transition: all 0.2s ease;
+		}
+
+		.modern-input:focus {
+			background-color: #ffffff;
+			border-color: #6366f1;
+			box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.14);
+			outline: none;
+		}
+
+		.input-wrapper:focus-within .field-icon {
+			color: #6366f1;
+		}
+
+		.toggle-password-btn {
+			position: absolute;
+			right: 12px;
+			top: 50%;
+			transform: translateY(-50%);
+			background: transparent;
+			border: none;
+			color: #94a3b8;
+			cursor: pointer;
+			padding: 4px 6px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			transition: color 0.2s ease;
+		}
+
+		.toggle-password-btn:hover {
+			color: #4f46e5;
+		}
+
+		/* Gradient Submit Button */
+		.btn-gradient-submit {
+			height: 50px;
+			border: none;
+			border-radius: 12px;
+			background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #ec4899 100%);
+			background-size: 200% auto;
+			color: #ffffff;
+			font-weight: 700;
+			font-size: 0.98rem;
+			letter-spacing: 0.2px;
+			box-shadow: 0 10px 24px -6px rgba(99, 102, 241, 0.5);
+			transition: all 0.3s ease;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			gap: 8px;
+		}
+
+		.btn-gradient-submit:hover:not(:disabled) {
+			background-position: right center;
+			transform: translateY(-1px);
+			box-shadow: 0 14px 28px -6px rgba(236, 72, 153, 0.45);
+			color: #ffffff;
+		}
+
+		.btn-gradient-submit:disabled {
+			opacity: 0.75;
+			cursor: not-allowed;
+		}
+
+		/* Status / Alert Banner */
+		.login-status-box {
+			display: none;
+			margin-top: 16px;
+			padding: 12px 14px;
+			border-radius: 12px;
+			font-size: 0.88rem;
+			font-weight: 500;
+			line-height: 1.45;
+			align-items: flex-start;
+			gap: 10px;
+			animation: slideDown 0.25s ease forwards;
+		}
+
+		.login-status-box.show {
+			display: flex;
+		}
+
+		.login-status-box i {
+			font-size: 17px;
+			margin-top: 2px;
+			flex-shrink: 0;
+		}
+
+		.status-error {
+			background: #fef2f2;
+			border: 1px solid #fecaca;
+			color: #b91c1c;
+		}
+
+		.status-warning {
+			background: #fffbeb;
+			border: 1px solid #fde68a;
+			color: #b45309;
+		}
+
+		.status-success {
+			background: #ecfdf5;
+			border: 1px solid #a7f3d0;
+			color: #047857;
+		}
+
+		@@keyframes slideDown {
+			from { opacity: 0; transform: translateY(-6px); }
+			to { opacity: 1; transform: translateY(0); }
+		}
+
+		.security-footer {
+			margin-top: 28px;
+			padding-top: 18px;
+			border-top: 1px solid #f1f5f9;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			font-size: 0.8rem;
+			color: #94a3b8;
+		}
+
+		/* Responsive Layout */
+		@@media (max-width: 991.98px) {
+			.login-page {
+				flex-direction: column;
+			}
+
+			.login-hero-panel {
+				padding: 36px 24px;
+				flex: none;
+			}
+
+			.hero-center {
+				margin: 24px 0 12px;
+			}
+
+			.hero-center h1 {
+				font-size: 2rem;
+			}
+
+			.dynamic-line {
+				font-size: 1.1rem;
+			}
+
+			.changing-badge {
+				font-size: 1.05rem;
+			}
+
+			.login-form-panel {
+				min-width: 100%;
+				padding: 36px 20px 48px;
+			}
+		}
+	</style>
 </head>
 
 <body>
 	@await Html.PartialAsync("~/Views/Shared/_PartialAlerts.cshtml")
-	<style>
-		/* Base container */
-		.login-page {
-			display: flex;
-			height: 100vh;
-			overflow: hidden;
-			position: relative;
-		}
 
-		/* Fixed right form panel */
-		.login-form-panel {
-			position: fixed;
-			top: 0;
-			right: 0;
-			width: 40%;
-			height: 100%;
-			background: #fff;
-			display: flex;
-			align-items: center;
-			justify-content: center;
-			box-shadow: -6px 0 40px rgba(0, 0, 0, 0.1);
-			z-index: 3;
-		}
+	<div class="login-page">
+		<!-- Left Colorful Hero Panel -->
+		<div class="login-hero-panel">
+			<div class="glow-orb glow-orb-1"></div>
+			<div class="glow-orb glow-orb-2"></div>
+			<div class="glow-orb glow-orb-3"></div>
 
-		.login-form-wrapper {
-			width: 100%;
-			max-width: 420px;
-			padding: 40px;
-		}
-
-		/* Left side background with text */
-		.login-image-panel {
-			flex: 1;
-			background-image: url('/global_assets/images/login-bg.jpg');
-			background-size: cover;
-			background-position: center;
-			position: relative;
-			color: #fff;
-			display: flex;
-			align-items: center;
-			justify-content: center;
-		}
-
-			.login-image-panel::before {
-				content: '';
-				position: absolute;
-				inset: 0;
-				background: rgba(0, 0, 0, 0.35);
-			}
-
-		.login-image-content {
-			position: relative;
-			z-index: 2;
-			max-width: 500px;
-			padding: 40px;
-			text-align: left;
-		}
-
-			.login-image-content h1 {
-				font-weight: 700;
-				font-size: 2.25rem;
-				margin-bottom: 0.75rem;
-			}
-
-			.login-image-content p {
-				font-size: 1.05rem;
-				opacity: 0.9;
-			}
-
-		/* Mobile / Tablet view */
-		@@media (max-width: 991.98px) {
-			.login-page {
-				flex-direction: column;
-				height: auto;
-				overflow: visible;
-			}
-
-			.login-image-panel {
-				order: 1;
-				width: 100%;
-				height: auto;
-				padding: 40px 20px;
-				background-position: center;
-				background-attachment: fixed;
-			}
-
-			.login-form-panel {
-				position: relative;
-				order: 2;
-				width: 100%;
-				height: auto;
-				box-shadow: none;
-				background: #fff;
-			}
-
-			.login-form-wrapper {
-				padding: 20px 25px 40px;
-			}
-
-			.login-image-content {
-				text-align: center;
-				color: #fff;
-				padding: 20px;
-			}
-
-				.login-image-content h1 {
-					font-size: 1.75rem;
-				}
-
-				.login-image-content p {
-					font-size: 0.95rem;
-				}
-		}
-
-		.login-card {
-			border: 0;
-			border-radius: 8px;
-			box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
-		}
-	</style>
-	<div class=" page-content login-cover ">
-		<div class=" login-page">
-			<style>
-				.changing-text {
-					font-weight: 700;
-					font-size: 1.6rem;
-					display: inline-block;
-					transition: color 0.5s ease;
-					opacity: 0;
-				}
-
-				.fade-in {
-					animation: fadeIn 0.8s ease forwards;
-				}
-
-				@@keyframes fadeIn {
-					0% {
-						opacity: 0;
-						transform: translateY(10px);
-					}
-
-					100% {
-						opacity: 1;
-						transform: translateY(0);
-					}
-				}
-
-				/* optional – to make it pop a bit more */
-				.login-image-content p {
-					font-size: 1.2rem;
-					color: #fff;
-					margin-top: 1rem;
-				}
-
-				.login-image-content span {
-					text-shadow: 0 0 8px rgba(0,0,0,0.2);
-				}
-			</style>
-			<!-- Left Image Panel (Text + Branding) -->
-			<div class="login-image-panel">
-				<div class="login-image-content">
-					<h1>Welcome to Inspire Nation</h1>
-					<p>
-						Manage your
-						<span id="changing-text" class="changing-text"></span>
-					</p>
-					<div class="mt-3">
-						<a href="https://inspirenation.us/about-us" class="btn btn-outline-light btn-sm mr-2">About Us</a>
-						<a href="https://inspirenation.us/bookdemo" class="btn btn-light btn-sm">Contact</a>
+			<div class="hero-top">
+				<div class="brand-badge">
+					<div class="brand-icon-box">
+						<i class="icon-store2"></i>
 					</div>
+					<span>Inspire Nation MarketAPP</span>
 				</div>
 			</div>
-			<script>
-				document.addEventListener("DOMContentLoaded", function () {
-					const words = [
-						{ text: "Inventory", color: "#42A5F5" },   // blue
-						{ text: "Accounts", color: "#66BB6A" },   // green
-						{ text: "Cash Flow", color: "#FFA726" },  // orange
-						{ text: "Suppliers", color: "#AB47BC" },  // purple
-						{ text: "Sales", color: "#EC407A" },      // pink
-						{ text: "Employees", color: "#26C6DA" },  // teal
-						{ text: "Assets", color: "#FF7043" }      // coral
-					];
 
-					const span = document.getElementById("changing-text");
-					let index = 0;
+			<div class="hero-center">
+				<div class="hero-eyebrow">All-In-One Business Suite</div>
+				<h1>Welcome to Inspire Nation</h1>
 
-					function changeWord() {
-						const { text, color } = words[index];
-						span.style.color = color;
-						span.classList.remove("fade-in");
-						void span.offsetWidth; // restart animation
-						span.textContent = text;
-						span.classList.add("fade-in");
-						index = (index + 1) % words.length;
-					}
-
-					changeWord();
-					setInterval(changeWord, 2000); // change every 2 seconds
-				});
-			</script>
-			<!-- Fixed Right Form Panel -->
-			<div class=" login-form-panel">
-				<div class="card login-form-wrapper">
-					<form id="form-login" class="needs-validation login-card shadow-5" novalidate action="">
-						<div class="card-body">
-
-
-							<div class="form-group form-group-feedback form-group-feedback-left">
-								<input id="login-Email" name="email" type="email" class="form-control" placeholder="Email" required />
-								<div class="valid-feedback">Looks good!</div>
-								<div class="invalid-feedback">Please enter a valid email.</div>
-								<div class="form-control-feedback"><i class="icon-user text-muted"></i></div>
-							</div>
-
-							<div class="form-group form-group-feedback form-group-feedback-left">
-								<input id="login-Password" name="password" type="password" class="form-control" placeholder="Password" required />
-								<div class="valid-feedback">Looks good!</div>
-								<div class="invalid-feedback">Password is required.</div>
-								<div class="form-control-feedback"><i class="icon-lock2 text-muted"></i></div>
-							</div>
-
-							<div class="form-group d-flex align-items-center">
-								<div class="form-check mb-0">
-									<label class="form-check-label">
-										<input id="login-Remember" type="checkbox" name="remember" class="form-input-styled" data-fouc>
-										Remember me
-									</label>
-								</div>
-								@* 	<a  href="#" class="ml-auto">Forgot password?</a> *@
-							</div>
-
-							<div class="form-group">
-								<button id="signinBtn" type="submit" class="btn btn-primary btn-block">
-									Sign in <i class="icon-circle-right2 ml-2"></i>
-								</button>
-							</div>
-
-							<div id="passwordMessage" class="form-group p-0 m-0 form-group-feedback-left"></div>
-
-							@* <div class="text-center mt-3 small text-muted">
-								Don't have an account? <a href="#">Create one</a>
-							</div> *@
-						</div>
-					</form>
+				<div class="dynamic-line">
+					<span>Smart control over your</span>
+					<span id="changing-badge" class="changing-badge">
+						<i id="changing-icon" class="icon-box"></i>
+						<span id="changing-text">Inventory</span>
+					</span>
 				</div>
+
+				<div class="feature-pills">
+					<div class="feature-pill"><i class="icon-barcode2 text-info"></i> Real-Time POS</div>
+					<div class="feature-pill"><i class="icon-calculator3 text-success"></i> Smart Ledger</div>
+					<div class="feature-pill"><i class="icon-truck text-warning"></i> Supply Chain</div>
+					<div class="feature-pill"><i class="icon-shield-check text-danger"></i> Multi-Branch</div>
+				</div>
+
+				<div class="hero-actions">
+					<a href="https://inspirenation.us/about-us" target="_blank" rel="noopener" class="btn-hero-glass">
+						<i class="icon-info22"></i> About Us
+					</a>
+					<a href="https://inspirenation.us/bookdemo" target="_blank" rel="noopener" class="btn-hero-solid">
+						<i class="icon-calendar22"></i> Book a Demo
+					</a>
+				</div>
+			</div>
+
+			<div class="hero-bottom">
+				<span>&copy; <span id="year"></span> Inspire Nation. All rights reserved.</span>
+				<span>v1.0.3</span>
 			</div>
 		</div>
 
+		<!-- Right Login Form Panel -->
+		<div class="login-form-panel">
+			<div class="login-form-container">
+				<div class="form-header">
+					<div class="form-logo-mark">
+						<i class="icon-lock2"></i>
+					</div>
+					<h2>Sign in to your account</h2>
+					<p>Enter your credentials to access your branch workspace.</p>
+				</div>
 
+				<form id="form-login" class="needs-validation" novalidate>
+					<div class="form-group mb-3">
+						<label for="login-Email" class="modern-label">Email Address</label>
+						<div class="input-wrapper">
+							<input id="login-Email" name="email" type="email" class="form-control modern-input" placeholder="name@company.com" autocomplete="username" required />
+							<i class="icon-user field-icon"></i>
+							<div class="invalid-feedback">Please enter a valid email address.</div>
+						</div>
+					</div>
+
+					<div class="form-group mb-3">
+						<label for="login-Password" class="modern-label">Password</label>
+						<div class="input-wrapper">
+							<input id="login-Password" name="password" type="password" class="form-control modern-input" placeholder="Enter your password" autocomplete="current-password" required />
+							<i class="icon-key field-icon"></i>
+							<button type="button" id="togglePassword" class="toggle-password-btn" aria-label="Toggle password visibility" title="Show/Hide Password">
+								<i class="icon-eye"></i>
+							</button>
+							<div class="invalid-feedback">Password is required.</div>
+						</div>
+					</div>
+
+					<div class="form-group d-flex align-items-center justify-content-between mb-4">
+						<div class="form-check mb-0">
+							<label class="form-check-label text-muted" style="font-size: 0.88rem; cursor: pointer;">
+								<input id="login-Remember" type="checkbox" name="remember" class="form-input-styled" data-fouc>
+								Keep me signed in
+							</label>
+						</div>
+					</div>
+
+					<div class="form-group mb-0">
+						<button id="signinBtn" type="submit" class="btn btn-gradient-submit btn-block">
+							<span>Sign In</span>
+							<i class="icon-arrow-right8"></i>
+						</button>
+					</div>
+
+					<!-- Dynamic Inline Message Box -->
+					<div id="passwordMessage" class="login-status-box" role="alert" aria-live="polite">
+						<i id="statusIcon" class="icon-warning22"></i>
+						<span id="statusText"></span>
+					</div>
+				</form>
+
+				<div class="security-footer">
+					<span><i class="icon-shield2 mr-1 text-success"></i> Device-verified session</span>
+					<span>Inspire Nation Cloud</span>
+				</div>
+			</div>
+		</div>
 	</div>
-	<!-- /page content -->
-	<script>
-		// Set year in footer
-		document.getElementById('year')?.textContent = new Date().getFullYear();
 
-		// Bootstrap validation script
-		(function () {
-			'use strict';
-			var forms = document.getElementsByClassName('needs-validation');
-			Array.prototype.forEach.call(forms, function (form) {
-				form.addEventListener('submit', function (event) {
-					if (form.checkValidity() === false) {
-						event.preventDefault();
-						event.stopPropagation();
-					}
-					form.classList.add('was-validated');
-				}, false);
-			});
-		})();
-	</script>
 	<script>
+		document.addEventListener("DOMContentLoaded", function () {
+			// Set current year
+			const yearEl = document.getElementById('year');
+			if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+			// Animated rotating modules with matching IcoMoon icons & vibrant colors
+			const modules = [
+				{ text: "Inventory", color: "#38bdf8", icon: "icon-box" },
+				{ text: "Accounts", color: "#4ade80", icon: "icon-calculator3" },
+				{ text: "Cash Flow", color: "#fbbf24", icon: "icon-coin-dollar" },
+				{ text: "Suppliers", color: "#c084fc", icon: "icon-truck" },
+				{ text: "Sales", color: "#f472b6", icon: "icon-stats-growth" },
+				{ text: "Employees", color: "#2dd4bf", icon: "icon-users4" },
+				{ text: "Assets", color: "#fb923c", icon: "icon-office" }
+			];
+
+			const badge = document.getElementById("changing-badge");
+			const textSpan = document.getElementById("changing-text");
+			const iconEl = document.getElementById("changing-icon");
+			let index = 0;
+
+			function rotateModule() {
+				const item = modules[index];
+				badge.classList.remove("fade-in-word");
+				void badge.offsetWidth; // trigger reflow
+				textSpan.textContent = item.text;
+				textSpan.style.color = item.color;
+				iconEl.className = item.icon;
+				iconEl.style.color = item.color;
+				badge.classList.add("fade-in-word");
+				index = (index + 1) % modules.length;
+			}
+
+			rotateModule();
+			setInterval(rotateModule, 2200);
+		});
+
 		$(document).ready(function () {
 			const appVersion = "1.0.3";
+			const $form = $('#form-login');
+			const $btn = $('#signinBtn');
+			const $statusBox = $('#passwordMessage');
+			const $statusIcon = $('#statusIcon');
+			const $statusText = $('#statusText');
+
+			// Password visibility toggle
+			$('#togglePassword').on('click', function () {
+				const $pwdInput = $('#login-Password');
+				const $icon = $(this).find('i');
+				const isPassword = $pwdInput.attr('type') === 'password';
+
+				$pwdInput.attr('type', isPassword ? 'text' : 'password');
+				$icon.toggleClass('icon-eye icon-eye-blocked');
+			});
+
+			// Clear error message when user types
+			$('#login-Email, #login-Password').on('input', function () {
+				hideStatusMessage();
+			});
+
+			function showStatusMessage(type, message) {
+				$statusBox
+					.removeClass('status-error status-warning status-success')
+					.addClass(`status-${type} show`);
+
+				if (type === 'success') {
+					$statusIcon.attr('class', 'icon-checkmark-circle');
+				} else if (type === 'warning') {
+					$statusIcon.attr('class', 'icon-warning22');
+				} else {
+					$statusIcon.attr('class', 'icon-cancel-circle2');
+				}
+
+				$statusText.text(message);
+			}
+
+			function hideStatusMessage() {
+				$statusBox.removeClass('show status-error status-warning status-success');
+				$statusText.text('');
+			}
+
+			function setButtonLoading(isLoading) {
+				if (isLoading) {
+					$btn.prop('disabled', true);
+					if (typeof Utility !== 'undefined' && typeof Utility.SpinnerMessageParent === 'function') {
+						Utility.SpinnerMessageParent('signinBtn', 'Signing in...');
+					} else {
+						$btn.html('<span>Signing in...</span> <i class="icon-spinner2 spinner"></i>');
+					}
+				} else {
+					$btn.prop('disabled', false);
+					if (typeof Utility !== 'undefined' && typeof Utility.StopSpinnerMessageParent === 'function') {
+						Utility.StopSpinnerMessageParent('signinBtn');
+					}
+					$btn.html('<span>Sign In</span> <i class="icon-arrow-right8"></i>');
+				}
+			}
 
 			function buildDeviceModel() {
 				return {
@@ -319,68 +780,113 @@
 					deviceName: generateDeviceName(),
 					browserName: getBrowserInfo(),
 					operatingSystem: getOSInfo(),
-					appVersion: appVersion,
+					appVersion: appVersion
 				};
 			}
 
+			$form.on('submit', function (e) {
+				e.preventDefault();
+				e.stopPropagation();
+				hideStatusMessage();
 
+				// Native + Utility validation check
+				const formEl = this;
+				let isFormValid = formEl.checkValidity();
 
-				$('#form-login').submit(function(e) {
-					e.preventDefault();
+				if (typeof Utility !== 'undefined' && typeof Utility.validateFormAndInputs === 'function') {
 					const validate = Utility.validateFormAndInputs('#form-login');
-					const isFormValid = validate();
-					var dataSomething = buildDeviceModel();
-					console.log('Device Info:', dataSomething);
-					let isChecked = $('#login-Remember').is(':checked');
+					isFormValid = validate() && isFormValid;
+				}
 
-					if (isFormValid) {
-						Utility.SpinnerMessageParent('signinBtn', 'Loading..');
-						var formData = {
-							UserName: $('#login-Email').val(),
-							Password: $('#login-Password').val(),
-							Remember: isChecked,
-							Device: dataSomething
-						};
+				formEl.classList.add('was-validated');
 
-						$.ajax({
-							url: "/Account/ValidateLogin/",
-							method: "POST",
-							data: formData,
-							success: function(result) {
-								// Decrypt server response if applicable
-								Utility.StopSpinnerMessageParent('signinBtn');
+				if (!isFormValid) {
+					showStatusMessage('error', 'Please enter a valid email address and password.');
+					return;
+				}
 
-								if (result.statusCode === '200') {
-									window.location.href = result.returnUrl ? result.returnUrl : "/";
-								}
-								else if (result.statusCode === '402') {
-									
-									var msg = result.Message || 'Branch license is missing or expired.';
-									$('#passwordMessage').html(`<span style="color:red">${msg}</span>`);
-									if (typeof Utility.failMessage === 'function') {
-										Utility.failMessage(msg);
-									}
-									window.location.href =  '/License/LicenseActivation';
-								}
-								else if (result.statusCode === '900') {
-									Utility.stopSpinner(this, 'Stopping');
-									$('#passwordMessage').html(
-										`<span style="color:red">${result.Message}</span>`
-									);
-									Utility.failMessage(result.Message);
-								}
-								else {
-									Utility.stopSpinner(this, 'Stopping');
-									$('#passwordMessage').html('<span style="color:red">Username / Password Error, or you are not Authorized;</span>');
-								}
-							},
-							error: function(error) {
-								Utility.StopSpinnerMessageParent('signinBtn');
-								console.error("Error:", error);
+				const deviceInfo = buildDeviceModel();
+				const formData = {
+					UserName: $('#login-Email').val().trim(),
+					Password: $('#login-Password').val(),
+					Remember: $('#login-Remember').is(':checked'),
+					Device: deviceInfo
+				};
+
+				setButtonLoading(true);
+
+				$.ajax({
+					url: "/Account/ValidateLogin/",
+					method: "POST",
+					data: formData,
+					success: function (result) {
+						if (!result || !result.statusCode) {
+							setButtonLoading(false);
+							showStatusMessage('error', 'Unexpected response received from the server.');
+							return;
+						}
+
+						const serverMessage = result.message || result.Message;
+
+						if (result.statusCode === '200') {
+							const successMsg = serverMessage || 'Login successful. Redirecting...';
+							showStatusMessage('success', successMsg);
+							window.location.href = result.returnUrl ? result.returnUrl : "/";
+						}
+						else if (result.statusCode === '402') {
+							setButtonLoading(false);
+							const licenseMsg = serverMessage || 'Branch license is missing or expired. Redirecting to activation...';
+							showStatusMessage('warning', licenseMsg);
+
+							if (typeof Utility !== 'undefined' && typeof Utility.failMessage === 'function') {
+								Utility.failMessage(licenseMsg);
 							}
-						});
+
+							setTimeout(function () {
+								window.location.href = result.URL || '/License/LicenseActivation';
+							}, 1200);
+						}
+						else if (result.statusCode === '900') {
+							setButtonLoading(false);
+							const limitMsg = serverMessage || 'Device limit reached. Please contact your administrator.';
+							showStatusMessage('warning', limitMsg);
+
+							if (typeof Utility !== 'undefined' && typeof Utility.failMessage === 'function') {
+								Utility.failMessage(limitMsg);
+							}
+						}
+						else if (result.statusCode === '300') {
+							setButtonLoading(false);
+							const authMsg = serverMessage || 'Username or password is incorrect, or you are not authorized.';
+							showStatusMessage('error', authMsg);
+						}
+						else {
+							setButtonLoading(false);
+							const fallbackMsg = serverMessage || 'Unable to sign in. Please try again.';
+							showStatusMessage('error', fallbackMsg);
+						}
+					},
+					error: function (xhr) {
+						setButtonLoading(false);
+
+						let errorMsg = 'Unable to connect to the server. Please check your connection and try again.';
+						if (xhr && xhr.responseJSON) {
+							errorMsg = xhr.responseJSON.message || xhr.responseJSON.Message || xhr.responseJSON.error || errorMsg;
+						} else if (xhr && xhr.status === 0) {
+							errorMsg = 'Network error: Server is unreachable.';
+						} else if (xhr && xhr.status >= 500) {
+							errorMsg = 'Server error occurred while signing in. Please try again shortly.';
+						}
+
+						showStatusMessage('error', errorMsg);
+
+						if (typeof Utility !== 'undefined' && typeof Utility.failMessage === 'function') {
+							Utility.failMessage(errorMsg);
+						}
 					}
 				});
+			});
+
 			function getBrowserInfo() {
 				const ua = navigator.userAgent;
 				if (ua.includes("Chrome") && !ua.includes("Edg")) return "Chrome";
@@ -393,7 +899,9 @@
 			function getDeviceUniqueId() {
 				let uid = localStorage.getItem("DeviceUniqueId");
 				if (!uid) {
-					uid = crypto.randomUUID();
+					uid = (typeof crypto !== 'undefined' && crypto.randomUUID)
+						? crypto.randomUUID()
+						: 'dev-' + Date.now() + '-' + Math.random().toString(36).substring(2, 10);
 					localStorage.setItem("DeviceUniqueId", uid);
 				}
 				return uid;
@@ -401,27 +909,18 @@
 
 			function getOSInfo() {
 				const platform = navigator.userAgent;
-
 				if (platform.includes("Win")) return "Windows";
 				if (platform.includes("Mac")) return "MacOS";
 				if (platform.includes("Linux")) return "Linux";
 				if (/Android/i.test(platform)) return "Android";
 				if (/iPhone|iPad|iPod/i.test(platform)) return "iOS";
-
 				return "Unknown";
 			}
 
 			function generateDeviceName() {
 				return `${getOSInfo()} - ${getBrowserInfo()}`;
 			}
-
-
 		});
-
-
-
-
 	</script>
-
 </body>
 </html>

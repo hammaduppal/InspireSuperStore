@@ -1,35 +1,68 @@
 ﻿@using MainModels.DTOModels
 @model PagesViewModel
 
+<style>
+	.subuom-hub-card {
+		border-radius: 14px;
+		box-shadow: 0 8px 22px -8px rgba(15, 23, 42, 0.14);
+	}
+
+	.subuom-card-accent-left {
+		border-top: 3px solid #4f46e5 !important;
+	}
+
+	.subuom-card-accent-right {
+		border-top: 3px solid #0d9488 !important;
+	}
+
+	.subuom-submit-btn {
+		background: linear-gradient(135deg, #4f46e5 0%, #0d9488 100%);
+		border: none;
+		color: #ffffff !important;
+		transition: transform 0.2s ease, box-shadow 0.2s ease;
+	}
+
+	.subuom-submit-btn:hover {
+		transform: translateY(-2px);
+		box-shadow: 0 8px 18px -4px rgba(79, 70, 229, 0.4) !important;
+	}
+</style>
+
 <div class="row">
-	<!-- Left Column: Add Sub UOM Form -->
-	<div class="col-lg-4">
-		<div class="card border-0 shadow-sm rounded-lg overflow-hidden theme-color">
+	<!-- Left Column: Add Sub UoM Form -->
+	<div class="col-lg-4 mb-3 mb-lg-0">
+		<div class="card subuom-hub-card subuom-card-accent-left border-0 overflow-hidden theme-color mb-0">
 			<div class="card-header header-elements-inline py-3 border-bottom">
-				<h6 class="card-title font-weight-semibold mb-0">
-					<i class="icon-plus-circle2 mr-2 text-teal"></i> Add Sub UoM
-				</h6>
+				<div class="d-flex align-items-center">
+					<span class="rounded-circle p-2 mr-2 d-flex align-items-center justify-content-center" style="width: 34px; height: 34px; background: rgba(79, 70, 229, 0.15);">
+						<i class="icon-plus-circle2" style="color: #4f46e5;"></i>
+					</span>
+					<h6 class="card-title font-weight-semibold mb-0">Add Sub UoM</h6>
+				</div>
 			</div>
 			<div class="card-body">
-				<form id="addsubuomForm" action="#">
+				<form id="addsubuomForm" action="#" novalidate>
 					<div class="form-group mb-3">
-						<label class="form-label font-weight-semibold text-uppercase font-size-xs">Unit of Measure (UoM)</label>
-						<select id="uomforsubuom" name="UOMId" class="form-control select">
+						<label class="form-label font-weight-semibold text-uppercase font-size-xs">Unit of Measure (UoM) <span class="text-danger">*</span></label>
+						<select id="uomforsubuom" name="UOMId" class="form-control select" required>
 							<option value="">Select UOM</option>
-							@if (Model.UOMs != null)
+							@if (Model?.UOMs != null)
 							{
 								@foreach (var item in Model.UOMs)
 								{
-									<option value="@item.Uomid">@item.UOMName</option>
+									if (item != null)
+									{
+										<option value="@item.Uomid">@item.UOMName</option>
+									}
 								}
 							}
 						</select>
 					</div>
 
 					<div class="form-group mb-3">
-						<label class="form-label font-weight-semibold text-uppercase font-size-xs">Sub UoM Name</label>
+						<label class="form-label font-weight-semibold text-uppercase font-size-xs">Sub UoM Name <span class="text-danger">*</span></label>
 						<div class="form-group-feedback form-group-feedback-left">
-							<input id="subuomValue" name="SubUOMName" type="text" class="form-control" placeholder="e.g., Grams, Carton, Pack">
+							<input id="subuomValue" name="SubUOMName" type="text" class="form-control" placeholder="e.g., Grams, Carton, Pack" autocomplete="off" required>
 							<div class="form-control-feedback form-control-feedback-left">
 								<i class="icon-ruler text-muted"></i>
 							</div>
@@ -37,9 +70,9 @@
 					</div>
 
 					<div class="form-group mb-3">
-						<label class="form-label font-weight-semibold text-uppercase font-size-xs">Conversion Factor (F-Factor)</label>
+						<label class="form-label font-weight-semibold text-uppercase font-size-xs">Conversion Factor (F-Factor) <span class="text-danger">*</span></label>
 						<div class="form-group-feedback form-group-feedback-left">
-							<input id="conversionFactor" name="ConversionFactor" type="number" step="any" class="form-control" placeholder="e.g., 12, 1000">
+							<input id="conversionFactor" name="ConversionFactor" type="number" step="any" min="0.000001" class="form-control" placeholder="e.g., 12, 1000" autocomplete="off" required>
 							<div class="form-control-feedback form-control-feedback-left">
 								<i class="icon-calculator3 text-muted"></i>
 							</div>
@@ -48,7 +81,7 @@
 					</div>
 
 					<div class="text-right">
-						<button id="subuomsubmitBtn" type="submit" class="btn bg-teal-400 btn-labeled btn-labeled-left btn-sm font-weight-semibold rounded-pill px-3">
+						<button id="subuomsubmitBtn" type="submit" class="btn subuom-submit-btn btn-labeled btn-labeled-left btn-sm font-weight-semibold rounded-pill px-3 shadow-sm">
 							<b><i class="icon-paperplane"></i></b> Save Sub UoM
 						</button>
 					</div>
@@ -59,11 +92,14 @@
 
 	<!-- Right Column: Existing Sub UOM Directory -->
 	<div class="col-lg-8">
-		<div class="card border-0 shadow-sm rounded-lg overflow-hidden theme-color">
+		<div class="card subuom-hub-card subuom-card-accent-right border-0 overflow-hidden theme-color mb-0">
 			<div class="card-header header-elements-inline py-3 border-bottom">
-				<h6 class="card-title font-weight-semibold mb-0">
-					<i class="icon-list3 mr-2"></i> Sub UoM Directory
-				</h6>
+				<div class="d-flex align-items-center">
+					<span class="rounded-circle p-2 mr-2 d-flex align-items-center justify-content-center" style="width: 34px; height: 34px; background: rgba(13, 148, 136, 0.15);">
+						<i class="icon-list3 text-teal"></i>
+					</span>
+					<h6 class="card-title font-weight-semibold mb-0">Sub UoM Directory</h6>
+				</div>
 			</div>
 
 			<div class="table-responsive">
@@ -80,21 +116,24 @@
 						@{
 							int i = 1;
 						}
-						@if (Model.UOMs != null && Model.UOMs.Any())
+						@if (Model?.UOMs != null && Model.UOMs.Any())
 						{
 							@foreach (var uom in Model.UOMs)
 							{
-								if (uom.UOMName != null)
+								if (uom != null && uom.UOMName != null && uom.subUom != null)
 								{
 									@foreach (var subUom in uom.subUom)
 									{
-										<tr>
-											<td class="font-size-sm">@i</td>
-											<td class="font-weight-semibold">@uom.UOMName</td>
-											<td class="font-weight-semibold">@subUom.SubUOMName</td>
-											<td class="font-weight-semibold text-teal-600">@subUom.ConversionFactor</td>
-										</tr>
-										i++;
+										if (subUom != null)
+										{
+											<tr>
+												<td class="font-size-sm">@i</td>
+												<td class="font-weight-semibold">@uom.UOMName</td>
+												<td class="font-weight-semibold">@(subUom.SubUOMName ?? "-")</td>
+												<td class="font-weight-semibold text-teal-600">@subUom.ConversionFactor</td>
+											</tr>
+											i++;
+										}
 									}
 								}
 							}
@@ -107,8 +146,8 @@
 </div>
 
 <script>
-	$(document).ready(function() {
-		if (!$.fn.DataTable.isDataTable('#subUomTable')) {
+	$(document).ready(function () {
+		if ($.fn.DataTable && !$.fn.DataTable.isDataTable('#subUomTable')) {
 			$('#subUomTable').DataTable({
 				autoWidth: false,
 				dom: '<"datatable-header"fl><"datatable-scroll"t><"datatable-footer"ip>',
@@ -116,57 +155,114 @@
 					search: '<span>Filter:</span> _INPUT_',
 					searchPlaceholder: 'Type to filter...',
 					lengthMenu: '<span>Show:</span> _MENU_',
-					paginate: { 'first': 'First', 'last': 'Last', 'next': $('html').attr('dir') == 'rtl' ? '&larr;' : '&rarr;', 'previous': $('html').attr('dir') == 'rtl' ? '&rarr;' : '&larr;' }
+					paginate: {
+						'first': 'First',
+						'last': 'Last',
+						'next': $('html').attr('dir') == 'rtl' ? '&larr;' : '&rarr;',
+						'previous': $('html').attr('dir') == 'rtl' ? '&rarr;' : '&larr;'
+					}
 				}
 			});
 		}
 
-		$('#addsubuomForm').submit(function(e) {
+		$('#addsubuomForm').on('submit', function (e) {
 			e.preventDefault();
-			var uomId = $('#uomforsubuom').val();
-			var subUomName = $.trim($('#subuomValue').val());
 
-			if (!uomId || !subUomName) {
-				$('#MessageBox').html('<span class="text-danger"><i class="icon-cancel-circle2 mr-1"></i> UoM selection and Sub UoM name are required.</span>');
-				Utility.infoMessage('Empty Not Allowed');
+			var rawUomId = $('#uomforsubuom').val();
+			var rawSubUomName = $('#subuomValue').val();
+			var rawFactor = $('#conversionFactor').val();
+
+			var uomId = (rawUomId === null || rawUomId === undefined) ? '' : String(rawUomId).trim();
+			var subUomName = (rawSubUomName === null || rawSubUomName === undefined) ? '' : String(rawSubUomName).trim();
+			var factorStr = (rawFactor === null || rawFactor === undefined) ? '' : String(rawFactor).trim();
+			var factorNum = Number(factorStr);
+
+			if (!uomId || !subUomName || !factorStr) {
+				$('#MessageBox').html('<span class="text-danger"><i class="icon-cancel-circle2 mr-1"></i> UoM, Sub UoM Name, and Conversion Factor are required.</span>');
+				if (typeof Utility !== 'undefined' && Utility.infoMessage) {
+					Utility.infoMessage('Empty Not Allowed');
+				}
+				return;
 			}
-			else {
-				var formData = {
-					SubUOMName: subUomName,
-					UOMId: uomId,
-					ConversionFactor: $('#conversionFactor').val()
-				};
 
+			if (!Number.isFinite(factorNum) || factorNum <= 0) {
+				$('#MessageBox').html('<span class="text-danger"><i class="icon-cancel-circle2 mr-1"></i> Conversion Factor must be greater than 0.</span>');
+				if (typeof Utility !== 'undefined' && Utility.infoMessage) {
+					Utility.infoMessage('Invalid Conversion Factor');
+				}
+				$('#conversionFactor').focus();
+				return;
+			}
+
+			var formData = {
+				SubUOMName: subUomName,
+				UOMId: uomId,
+				ConversionFactor: factorNum
+			};
+
+			if (typeof Utility !== 'undefined' && Utility.SpinnerMessageParent) {
 				Utility.SpinnerMessageParent('subuomsubmitBtn', 'Loading..');
-				$.ajax({
-					url: '/AttributeManager/AddSubUOM',
-					type: 'POST',
-					data: formData,
-					success: function(result) {
-						if (result.statusCode === '200') {
-							Utility.successMessage('Sub UoM Added Successfully');
-							$('#addsubuomForm')[0].reset();
-							$('#MessageBox').html('');
-						} else if (result.statusCode === '300') {
-							Utility.infoMessage('Record Already Exists');
-							$('#MessageBox').html('<span class="text-danger"><i class="icon-warning2 mr-1"></i> This sub UoM already exists.</span>');
-						} else {
-							Utility.failMessage('Please Try Again Later');
-							$('#MessageBox').html('<span class="text-danger"><i class="icon-cancel-circle2 mr-1"></i> An error occurred.</span>');
-						}
-						setTimeout(function() {
-							Utility.StopSpinnerMessageParent('subuomsubmitBtn');
-						}, 500);
-					},
-					error: function() {
-						Utility.failMessage('Please Try Again Later');
-						$('#MessageBox').html('<span class="text-danger"><i class="icon-cancel-circle2 mr-1"></i> Server connection error.</span>');
-						setTimeout(function() {
-							Utility.StopSpinnerMessageParent('subuomsubmitBtn');
-						}, 500);
-					}
-				});
+			} else {
+				$('#subuomsubmitBtn').prop('disabled', true);
 			}
+
+			$.ajax({
+				url: '/AttributeManager/AddSubUOM',
+				type: 'POST',
+				data: formData,
+				success: function (result) {
+					var status = (result && result.statusCode !== undefined && result.statusCode !== null)
+						? String(result.statusCode)
+						: '';
+
+					if (status === '200') {
+						if (typeof Utility !== 'undefined' && Utility.successMessage) {
+							Utility.successMessage('Sub UoM Added Successfully');
+						}
+						$('#addsubuomForm')[0].reset();
+						$('#MessageBox').html('');
+
+						// Immediately reload the preloaded partial so the table reflects the new Sub UoM
+						if (typeof loadTabContent === 'function') {
+							loadTabContent('/AttributeManager/_GetAddSubUOMForm', '#addsubuomdiv');
+						} else {
+							$.ajax({
+								url: '/AttributeManager/_GetAddSubUOMForm',
+								type: 'POST',
+								success: function (freshHtml) {
+									$('#addsubuomdiv').html(freshHtml);
+								}
+							});
+						}
+					} else if (status === '300') {
+						if (typeof Utility !== 'undefined' && Utility.infoMessage) {
+							Utility.infoMessage('Record Already Exists');
+						}
+						$('#MessageBox').html('<span class="text-danger"><i class="icon-warning2 mr-1"></i> This sub UoM already exists.</span>');
+					} else {
+						if (typeof Utility !== 'undefined' && Utility.failMessage) {
+							Utility.failMessage('Please Try Again Later');
+						}
+						$('#MessageBox').html('<span class="text-danger"><i class="icon-cancel-circle2 mr-1"></i> An error occurred.</span>');
+					}
+				},
+				error: function (err) {
+					console.error('Error adding sub UoM:', err);
+					if (typeof Utility !== 'undefined' && Utility.failMessage) {
+						Utility.failMessage('Please Try Again Later');
+					}
+					$('#MessageBox').html('<span class="text-danger"><i class="icon-cancel-circle2 mr-1"></i> Server connection error.</span>');
+				},
+				complete: function () {
+					setTimeout(function () {
+						if (typeof Utility !== 'undefined' && Utility.StopSpinnerMessageParent) {
+							Utility.StopSpinnerMessageParent('subuomsubmitBtn');
+						} else {
+							$('#subuomsubmitBtn').prop('disabled', false);
+						}
+					}, 500);
+				}
+			});
 		});
 	});
 </script>

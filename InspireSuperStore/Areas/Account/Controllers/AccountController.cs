@@ -117,12 +117,12 @@ namespace InspireSuperStore.Areas.Account.Controllers
                 int allowedDevices = 200;
                 string url = (string)TempData["ReturnURL"];
                 var res = await _login.ValidateLogin(formData);
-              
+
                 if (res != null)
                 {
 
 
-                  
+
                     if (res.Person != null)
                     {
                         #region licenseCheckingSection
@@ -145,7 +145,7 @@ namespace InspireSuperStore.Areas.Account.Controllers
 
                         var deviceInfo = new DeviceRequestModelVM
                         {
-                            DeviceUniqueId = formData.Device.DeviceUniqueId, 
+                            DeviceUniqueId = formData.Device.DeviceUniqueId,
                             DeviceName = formData.Device.DeviceName,
                             BrowserName = formData.Device.BrowserName,
                             OperatingSystem = formData.Device.OperatingSystem,
@@ -194,7 +194,7 @@ namespace InspireSuperStore.Areas.Account.Controllers
                 return BadRequest(new { message = "Invalid JWT", error = ex.Message });
             }
         }
-        
+
         public async Task<IActionResult> Logout()
         {
             await _login.LogoutAsync(HttpContext);

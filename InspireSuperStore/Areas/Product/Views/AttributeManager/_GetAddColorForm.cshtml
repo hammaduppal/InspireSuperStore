@@ -1,21 +1,51 @@
 ﻿@using MainModels.DTOModels
 @model PagesViewModel
 
+<style>
+	.color-hub-card {
+		border-radius: 14px;
+		box-shadow: 0 8px 22px -8px rgba(15, 23, 42, 0.14);
+	}
+
+	.color-card-accent-left {
+		border-top: 3px solid #ea580c !important;
+	}
+
+	.color-card-accent-right {
+		border-top: 3px solid #f59e0b !important;
+	}
+
+	.color-submit-btn {
+		background: linear-gradient(135deg, #ea580c 0%, #db2777 100%);
+		border: none;
+		color: #ffffff !important;
+		transition: transform 0.2s ease, box-shadow 0.2s ease;
+	}
+
+	.color-submit-btn:hover {
+		transform: translateY(-2px);
+		box-shadow: 0 8px 18px -4px rgba(234, 88, 12, 0.4) !important;
+	}
+</style>
+
 <div class="row">
 	<!-- Left Column: Add Color Form -->
-	<div class="col-lg-4">
-		<div class="card border-0 shadow-sm rounded-lg overflow-hidden theme-color">
+	<div class="col-lg-4 mb-3 mb-lg-0">
+		<div class="card color-hub-card color-card-accent-left border-0 overflow-hidden theme-color mb-0">
 			<div class="card-header header-elements-inline py-3 border-bottom">
-				<h6 class="card-title font-weight-semibold mb-0">
-					<i class="icon-plus-circle2 mr-2 text-teal"></i> Add Color
-				</h6>
+				<div class="d-flex align-items-center">
+					<span class="rounded-circle p-2 mr-2 d-flex align-items-center justify-content-center" style="width: 34px; height: 34px; background: rgba(234, 88, 12, 0.15);">
+						<i class="icon-plus-circle2" style="color: #ea580c;"></i>
+					</span>
+					<h6 class="card-title font-weight-semibold mb-0">Add Color</h6>
+				</div>
 			</div>
 			<div class="card-body">
-				<form id="addcolorForm" action="#">
+				<form id="addcolorForm" action="#" novalidate>
 					<div class="form-group mb-3">
 						<label class="form-label font-weight-semibold text-uppercase font-size-xs">Color Name</label>
 						<div class="form-group-feedback form-group-feedback-left">
-							<input id="colorName" name="ColorName" type="text" class="form-control" placeholder="e.g., Midnight Black, Crimson">
+							<input id="colorName" name="ColorName" type="text" class="form-control" placeholder="e.g., Midnight Black, Crimson" autocomplete="off">
 							<div class="form-control-feedback form-control-feedback-left">
 								<i class="icon-color-sampler text-muted"></i>
 							</div>
@@ -24,7 +54,7 @@
 					</div>
 
 					<div class="text-right">
-						<button id="addcolorBtn" type="submit" class="btn bg-teal-400 btn-labeled btn-labeled-left btn-sm font-weight-semibold rounded-pill px-3">
+						<button id="addcolorBtn" type="submit" class="btn color-submit-btn btn-labeled btn-labeled-left btn-sm font-weight-semibold rounded-pill px-3 shadow-sm">
 							<b><i class="icon-paperplane"></i></b> Save Color
 						</button>
 					</div>
@@ -33,13 +63,21 @@
 		</div>
 	</div>
 
-	
+	<!-- Right Column: Existing Colors Directory -->
 	<div class="col-lg-8">
-		<div class="card border-0 shadow-sm rounded-lg overflow-hidden theme-color">
+		<div class="card color-hub-card color-card-accent-right border-0 overflow-hidden theme-color mb-0">
 			<div class="card-header header-elements-inline py-3 border-bottom">
-				<h6 class="card-title font-weight-semibold mb-0">
-					<i class="icon-list3 mr-2"></i> Color Directory
-				</h6>
+				<div class="d-flex align-items-center">
+					<span class="rounded-circle p-2 mr-2 d-flex align-items-center justify-content-center" style="width: 34px; height: 34px; background: rgba(245, 158, 11, 0.15);">
+						<i class="icon-list3" style="color: #d97706;"></i>
+					</span>
+					<h6 class="card-title font-weight-semibold mb-0">Color Directory</h6>
+				</div>
+				<div class="header-elements">
+					<span class="badge badge-flat border-warning text-warning-800 badge-pill font-weight-semibold px-3 py-1">
+						Total: @(Model?.Colors?.Count ?? 0)
+					</span>
+				</div>
 			</div>
 
 			<div class="table-responsive">
@@ -54,15 +92,18 @@
 						@{
 							int i = 1;
 						}
-						@if (Model.Colors != null && Model.Colors.Any())
+						@if (Model?.Colors != null && Model.Colors.Any())
 						{
 							@foreach (var item in Model.Colors)
 							{
-								<tr>
-									<td class="font-size-sm">@i</td>
-									<td class="font-weight-semibold">@item.ColorName</td>
-								</tr>
-								i++;
+								if (item != null)
+								{
+									<tr>
+										<td class="font-size-sm">@i</td>
+										<td class="font-weight-semibold">@(item.ColorName ?? "-")</td>
+									</tr>
+									i++;
+								}
 							}
 						}
 					</tbody>
@@ -73,8 +114,8 @@
 </div>
 
 <script>
-	$(document).ready(function() {
-		if (!$.fn.DataTable.isDataTable('#colorTable')) {
+	$(document).ready(function () {
+		if ($.fn.DataTable && !$.fn.DataTable.isDataTable('#colorTable')) {
 			$('#colorTable').DataTable({
 				autoWidth: false,
 				dom: '<"datatable-header"fl><"datatable-scroll"t><"datatable-footer"ip>',
@@ -82,54 +123,99 @@
 					search: '<span>Filter:</span> _INPUT_',
 					searchPlaceholder: 'Type to filter...',
 					lengthMenu: '<span>Show:</span> _MENU_',
-					paginate: { 'first': 'First', 'last': 'Last', 'next': $('html').attr('dir') == 'rtl' ? '&larr;' : '&rarr;', 'previous': $('html').attr('dir') == 'rtl' ? '&rarr;' : '&larr;' }
+					paginate: {
+						'first': 'First',
+						'last': 'Last',
+						'next': $('html').attr('dir') == 'rtl' ? '&larr;' : '&rarr;',
+						'previous': $('html').attr('dir') == 'rtl' ? '&rarr;' : '&larr;'
+					}
 				}
 			});
 		}
 
-		$('#addcolorForm').submit(function(e) {
+		$('#addcolorForm').on('submit', function (e) {
 			e.preventDefault();
-			var colorVal = $.trim($('#colorName').val());
+
+			var $colorInput = $('#colorName');
+			var rawVal = $colorInput.val();
+			var colorVal = (rawVal === null || rawVal === undefined) ? '' : String(rawVal).trim();
 
 			if (!colorVal) {
 				$('#MessageBox').html('<span class="text-danger"><i class="icon-cancel-circle2 mr-1"></i> Color name cannot be empty.</span>');
-				Utility.infoMessage('Empty Not Allowed');
+				if (typeof Utility !== 'undefined' && Utility.infoMessage) {
+					Utility.infoMessage('Empty Not Allowed');
+				}
+				$colorInput.focus();
+				return;
 			}
-			else {
-				var formData = {
-					ColorName: colorVal
-				};
 
+			var formData = {
+				ColorName: colorVal
+			};
+
+			if (typeof Utility !== 'undefined' && Utility.SpinnerMessageParent) {
 				Utility.SpinnerMessageParent('addcolorBtn', 'Loading..');
-				$.ajax({
-					url: '/AttributeManager/AddColor',
-					type: 'POST',
-					data: formData,
-					success: function(result) {
-						if (result.statusCode === '200') {
-							Utility.successMessage('Color Added Successfully');
-							$('#addcolorForm')[0].reset();
-							$('#MessageBox').html('');
-						} else if (result.statusCode === '300') {
-							Utility.infoMessage('Record Already Exists');
-							$('#MessageBox').html('<span class="text-danger"><i class="icon-warning2 mr-1"></i> This color already exists.</span>');
-						} else {
-							Utility.failMessage('Please Try Again Later');
-							$('#MessageBox').html('<span class="text-danger"><i class="icon-cancel-circle2 mr-1"></i> An error occurred.</span>');
-						}
-						setTimeout(function() {
-							Utility.StopSpinnerMessageParent('addcolorBtn');
-						}, 500);
-					},
-					error: function() {
-						Utility.failMessage('Please Try Again Later');
-						$('#MessageBox').html('<span class="text-danger"><i class="icon-cancel-circle2 mr-1"></i> Server connection error.</span>');
-						setTimeout(function() {
-							Utility.StopSpinnerMessageParent('addcolorBtn');
-						}, 500);
-					}
-				});
+			} else {
+				$('#addcolorBtn').prop('disabled', true);
 			}
+
+			$.ajax({
+				url: '/AttributeManager/AddColor',
+				type: 'POST',
+				data: formData,
+				success: function (result) {
+					var status = (result && result.statusCode !== undefined && result.statusCode !== null)
+						? String(result.statusCode)
+						: '';
+
+					if (status === '200') {
+						if (typeof Utility !== 'undefined' && Utility.successMessage) {
+							Utility.successMessage('Color Added Successfully');
+						}
+						$('#addcolorForm')[0].reset();
+						$('#MessageBox').html('');
+
+						// Immediately reload the preloaded partial so the directory reflects the new color
+						if (typeof loadTabContent === 'function') {
+							loadTabContent('/AttributeManager/_GetAddColorForm', '#addcolordiv');
+						} else {
+							$.ajax({
+								url: '/AttributeManager/_GetAddColorForm',
+								type: 'POST',
+								success: function (freshHtml) {
+									$('#addcolordiv').html(freshHtml);
+								}
+							});
+						}
+					} else if (status === '300') {
+						if (typeof Utility !== 'undefined' && Utility.infoMessage) {
+							Utility.infoMessage('Record Already Exists');
+						}
+						$('#MessageBox').html('<span class="text-danger"><i class="icon-warning2 mr-1"></i> This color already exists.</span>');
+					} else {
+						if (typeof Utility !== 'undefined' && Utility.failMessage) {
+							Utility.failMessage('Please Try Again Later');
+						}
+						$('#MessageBox').html('<span class="text-danger"><i class="icon-cancel-circle2 mr-1"></i> An error occurred.</span>');
+					}
+				},
+				error: function (err) {
+					console.error('Error adding color:', err);
+					if (typeof Utility !== 'undefined' && Utility.failMessage) {
+						Utility.failMessage('Please Try Again Later');
+					}
+					$('#MessageBox').html('<span class="text-danger"><i class="icon-cancel-circle2 mr-1"></i> Server connection error.</span>');
+				},
+				complete: function () {
+					setTimeout(function () {
+						if (typeof Utility !== 'undefined' && Utility.StopSpinnerMessageParent) {
+							Utility.StopSpinnerMessageParent('addcolorBtn');
+						} else {
+							$('#addcolorBtn').prop('disabled', false);
+						}
+					}, 500);
+				}
+			});
 		});
 	});
 </script>
