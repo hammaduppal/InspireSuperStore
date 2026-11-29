@@ -5,94 +5,156 @@
 	Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<div class="page-header page-header-light">
-	<div class="page-header-content header-elements-md-inline">
+<style>
+	.sup-list-header-card {
+		background: linear-gradient(135deg, #ffffff 0%, #eff6ff 55%, #f0fdfa 100%);
+		border-radius: 14px;
+		box-shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.12);
+	}
 
-		<div class="d-flex">
-			<div class="breadcrumb">
-				<a href="/" class="breadcrumb-item"><i class="icon-home2 mr-2"></i> Home</a>
+	.sup-list-hero-icon {
+		width: 48px;
+		height: 48px;
+		border-radius: 14px;
+		background: linear-gradient(135deg, #2563eb 0%, #0d9488 100%);
+		color: #ffffff;
+		box-shadow: 0 8px 18px -4px rgba(37, 99, 235, 0.4);
+	}
 
-				<span class="breadcrumb-item active">Suppliers</span>
-			</div>
+	.sup-list-main-card {
+		border-radius: 16px;
+		border-top: 3px solid #2563eb !important;
+		box-shadow: 0 10px 28px -10px rgba(15, 23, 42, 0.14);
+		overflow: hidden;
+	}
 
-			<a href="#" class="header-elements-toggle text-default d-md-none"><i class="icon-more"></i></a>
-		</div>
-	</div>
+	.sup-add-btn {
+		background: linear-gradient(135deg, #16a34a 0%, #0d9488 100%);
+		border: none;
+		color: #ffffff !important;
+		transition: transform 0.2s ease, box-shadow 0.2s ease;
+	}
 
+	.sup-add-btn:hover {
+		transform: translateY(-2px);
+		box-shadow: 0 8px 18px -4px rgba(22, 163, 74, 0.4) !important;
+	}
 
-</div>
+	.sup-list-table th {
+		font-size: 11px;
+		text-transform: uppercase;
+		letter-spacing: 0.4px;
+		white-space: nowrap;
+	}
 
-<!-- Content area -->
-<div class="content">
+	.sup-list-table td {
+		vertical-align: middle !important;
+	}
+</style>
 
-
-	<div class="card shadow-5">
-		<div class="card-header header-elements-inline">
-			<h5 class="card-title">Login Users</h5>
-			<div class="header-elements">
-
-				<div class="header-elements d-none">
-					<div class="d-flex justify-content-center">
-						<a href="/Supplier/AddSupplier" class="btn btn-success addProduct">Add Supplier</a>
-
+<!-- Page Header / Crumb Area -->
+<div class="page-header page-header-light border-0 mb-3">
+	<div class="page-header-content header-elements-md-inline py-3 sup-list-header-card px-4 mx-3 mt-3">
+		<div class="d-flex align-items-center justify-content-between w-100 flex-wrap">
+			<div class="d-flex align-items-center">
+				<div class="mr-3 d-flex align-items-center justify-content-center sup-list-hero-icon">
+					<i class="icon-store2 font-size-lg"></i>
+				</div>
+				<div>
+					<h4 class="font-weight-bold text-dark mb-1" style="letter-spacing: -0.4px;">Suppliers</h4>
+					<div class="breadcrumb bg-transparent p-0 mb-0 font-size-sm">
+						<a href="/" class="breadcrumb-item text-muted"><i class="icon-home2 mr-1"></i> Home</a>
+						<span class="breadcrumb-item active font-weight-semibold text-primary">Suppliers</span>
 					</div>
 				</div>
 			</div>
+
+			<div class="header-elements mt-2 mt-md-0">
+				<a href="/Supplier/AddSupplier" class="btn sup-add-btn btn-sm font-weight-semibold rounded-pill px-3 shadow-sm">
+					<i class="icon-plus3 mr-1"></i> Add Supplier
+				</a>
+			</div>
+		</div>
+	</div>
+</div>
+
+<!-- Content area -->
+<div class="content pt-2">
+	<div class="card sup-list-main-card border-0 theme-color">
+		<div class="card-header header-elements-inline py-3 border-bottom">
+			<div class="d-flex align-items-center">
+				<span class="rounded-circle p-2 mr-2 d-flex align-items-center justify-content-center" style="width: 34px; height: 34px; background: rgba(37, 99, 235, 0.14);">
+					<i class="icon-list3 text-primary"></i>
+				</span>
+				<h5 class="card-title font-weight-bold mb-0">Suppliers List</h5>
+			</div>
+			<div class="header-elements">
+				<span class="badge badge-flat border-primary text-primary badge-pill font-weight-semibold px-3 py-1">
+					Total: @(Model?.Suppliers?.Count ?? 0)
+				</span>
+			</div>
 		</div>
 
-
 		<div class="table-responsive">
-			<table class="table">
+			<table class="table table-lg table-striped table-hover sup-list-table mb-0">
 				<thead>
 					<tr>
 						<th class="text-center">SupplierId</th>
 						<th class="text-center">BusinessName</th>
-
 						<th class="text-center">Supplier Code</th>
 						<th class="text-center">Status</th>
 						<th class="text-center">Manage</th>
 					</tr>
 				</thead>
 				<tbody>
-					@foreach (var item in Model.Suppliers)
+					@if (Model?.Suppliers != null && Model.Suppliers.Any())
+					{
+						@foreach (var item in Model.Suppliers)
+						{
+							if (item != null)
+							{
+								<tr>
+									<td class="text-center font-weight-bold">
+										<a href="#" class="text-primary">@item.SupplierId</a>
+									</td>
+									<td class="text-center font-weight-semibold">
+										@(item.SupplierBusinessName ?? "-")
+									</td>
+									<td class="text-center">
+										<span class="badge badge-light border text-dark font-weight-semibold px-2 py-1">
+											@(item.SupplierCode ?? "-")
+										</span>
+									</td>
+									<td class="text-center">
+										@if (item.IsActive)
+										{
+											<span class="badge badge-success badge-pill px-2 py-1">Active</span>
+										}
+										else
+										{
+											<span class="badge badge-secondary badge-pill px-2 py-1">UnActive</span>
+										}
+									</td>
+									<td class="text-center">
+										<div class="list-icons">
+											<a href="#" class="list-icons-item text-primary-600" title="Edit"><i class="icon-pencil7"></i></a>
+											<a href="#" class="list-icons-item text-danger-600" title="Delete"><i class="icon-trash"></i></a>
+											<a href="#" class="list-icons-item text-teal-600" title="Settings"><i class="icon-cog6"></i></a>
+										</div>
+									</td>
+								</tr>
+							}
+						}
+					}
+					else
 					{
 						<tr>
-							<td class="text-center"><a href="#">@item.SupplierId</a></td>
-							<td class="text-center">@item.SupplierBusinessName</td>
-							<td class="text-center">
-							@item.SupplierCode
-							</td>
-							<td class="text-center">
-								@if (item.IsActive)
-								{
-									<span class="badge badge-success">Active</span>
-
-
-								}
-								else
-								{
-									<span class="badge badge-secondary">UnActive</span>
-
-								}
-							</td>
-							<td class="text-center">
-								<div class="list-icons">
-									<a href="#" class="list-icons-item text-primary-600"><i class="icon-pencil7"></i></a>
-									<a href="#" class="list-icons-item text-danger-600"><i class="icon-trash"></i></a>
-									<a href="#" class="list-icons-item text-teal-600"><i class="icon-cog6"></i></a>
-								</div>
-							</td>
+							<td colspan="5" class="text-center text-muted py-4">No suppliers found.</td>
 						</tr>
-
 					}
 				</tbody>
 			</table>
-
 		</div>
 	</div>
-
-
 </div>
-
-
 <!-- /content area -->

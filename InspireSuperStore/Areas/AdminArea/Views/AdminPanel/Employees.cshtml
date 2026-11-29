@@ -2,147 +2,200 @@
 @using MainModels.Util
 @model PagesViewModel
 @{
-	ViewData["Title"] = "EditProduct";
+	ViewData["Title"] = "Employees";
 	Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<div class="page-header page-header-light">
-	<div class="page-header-content header-elements-md-inline">
+<style>
+	.emp-header-card {
+		background: linear-gradient(135deg, #ffffff 0%, #eff6ff 55%, #f0fdfa 100%);
+		border-radius: 14px;
+		box-shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.12);
+	}
 
-		<div class="d-flex">
-			<div class="breadcrumb">
-				<a href="/" class="breadcrumb-item"><i class="icon-home2 mr-2"></i> Home</a>
+	.emp-hero-icon {
+		width: 48px;
+		height: 48px;
+		border-radius: 14px;
+		background: linear-gradient(135deg, #2563eb 0%, #0d9488 100%);
+		color: #ffffff;
+		box-shadow: 0 8px 18px -4px rgba(37, 99, 235, 0.4);
+	}
 
-				<span class="breadcrumb-item active">Employees</span>
-			</div>
+	.emp-main-card {
+		border-radius: 16px;
+		border-top: 3px solid #2563eb !important;
+		box-shadow: 0 10px 28px -10px rgba(15, 23, 42, 0.14);
+		overflow: hidden;
+	}
 
-			<a href="#" class="header-elements-toggle text-default d-md-none"><i class="icon-more"></i></a>
-		</div>
-	</div>
+	.emp-add-btn {
+		background: linear-gradient(135deg, #16a34a 0%, #0d9488 100%);
+		border: none;
+		color: #ffffff !important;
+		transition: transform 0.2s ease, box-shadow 0.2s ease;
+	}
 
+	.emp-add-btn:hover {
+		transform: translateY(-2px);
+		box-shadow: 0 8px 18px -4px rgba(22, 163, 74, 0.4) !important;
+	}
 
-</div>
+	.emp-table th {
+		font-size: 11px;
+		text-transform: uppercase;
+		letter-spacing: 0.4px;
+		white-space: nowrap;
+	}
 
-<!-- Content area -->
-<div class="content">
+	.emp-table td {
+		vertical-align: middle !important;
+	}
+</style>
 
-
-	<div class="card shadow-5">
-		<div class="card-header header-elements-inline">
-			<h5 class="card-title">Employees</h5>
-			<div class="header-elements">
-
-				<div class="header-elements d-none">
-					<div class="d-flex justify-content-center">
-						<a href="/AdminPanel/AddEmployee" class="btn btn-success addProduct">Add Employee</a>
-
+<!-- Page Header / Crumb Area -->
+<div class="page-header page-header-light border-0 mb-3">
+	<div class="page-header-content header-elements-md-inline py-3 emp-header-card px-4 mx-3 mt-3">
+		<div class="d-flex align-items-center justify-content-between w-100 flex-wrap">
+			<div class="d-flex align-items-center">
+				<div class="mr-3 d-flex align-items-center justify-content-center emp-hero-icon">
+					<i class="icon-users4 font-size-lg"></i>
+				</div>
+				<div>
+					<h4 class="font-weight-bold text-dark mb-1" style="letter-spacing: -0.4px;">Employees</h4>
+					<div class="breadcrumb bg-transparent p-0 mb-0 font-size-sm">
+						<a href="/" class="breadcrumb-item text-muted"><i class="icon-home2 mr-1"></i> Home</a>
+						<span class="breadcrumb-item active font-weight-semibold text-primary">Employees</span>
 					</div>
 				</div>
 			</div>
+
+			<div class="header-elements mt-2 mt-md-0">
+				<a href="/AdminPanel/AddEmployee" class="btn emp-add-btn btn-sm font-weight-semibold rounded-pill px-3 shadow-sm addProduct">
+					<i class="icon-plus3 mr-1"></i> Add Employee
+				</a>
+			</div>
+		</div>
+	</div>
+</div>
+
+<!-- Content area -->
+<div class="content pt-2">
+	<div class="card emp-main-card border-0 theme-color">
+		<div class="card-header header-elements-inline py-3 border-bottom">
+			<div class="d-flex align-items-center">
+				<span class="rounded-circle p-2 mr-2 d-flex align-items-center justify-content-center" style="width: 34px; height: 34px; background: rgba(37, 99, 235, 0.14);">
+					<i class="icon-list3 text-primary"></i>
+				</span>
+				<h5 class="card-title font-weight-bold mb-0">Employees</h5>
+			</div>
+			<div class="header-elements">
+				<span class="badge badge-flat border-primary text-primary badge-pill font-weight-semibold px-3 py-1">
+					Total: @(Model?.Employees?.Count ?? 0)
+				</span>
+			</div>
 		</div>
 
-
 		<div class="table-responsive">
-			<table class="table">
+			<table class="table table-lg table-striped table-hover emp-table mb-0">
 				<thead>
 					<tr>
 						<th>Name</th>
 						<th>Employee Designation</th>
 						<th>Employee Department</th>
-
 						<th>Employee Code</th>
-
 						<th>Branch Name</th>
 						<th>Organization Name</th>
-
-
 						<th>CreatedOn</th>
-						<th>Is Sale Person</th>
-
-						<th>Status</th>
-						<th>Manage</th>
+						<th class="text-center">Is Sale Person</th>
+						<th class="text-center">Status</th>
+						<th class="text-center">Manage</th>
 					</tr>
 				</thead>
 				<tbody>
-					@foreach (var item in Model.Employees)
+					@if (Model?.Employees != null && Model.Employees.Any())
+					{
+						@foreach (var item in Model.Employees)
+						{
+							if (item != null)
+							{
+								var fullName = string.Join(", ", new[] { item.Person?.FirstName, item.Person?.LastName }.Where(s => !string.IsNullOrWhiteSpace(s)));
+								var formattedCreatedOn = item.CreatedOn.HasValue
+									? TimeHelper.GetFormattedTimeSpan(item.CreatedOn.Value)
+									: "-";
+								var isActive = item.IsActive ?? false;
+
+								<tr>
+									<td class="font-weight-semibold">@(string.IsNullOrWhiteSpace(fullName) ? "-" : fullName)</td>
+									<td>@(item.EmployeeDesignation?.Title ?? "-")</td>
+									<td>@(item.EmployeeDepartment?.Title ?? "-")</td>
+									<td>
+										<span class="badge badge-light border text-dark font-weight-semibold px-2 py-1">
+											@(item.EmployeeCode ?? "-")
+										</span>
+									</td>
+									<td><a href="#" class="text-primary">@(item.Person?.Branch?.BranchName ?? "-")</a></td>
+									<td><a href="#" class="text-teal">@(item.Person?.Branch?.Organization?.OrganizationName ?? "-")</a></td>
+									<td class="font-size-sm">@formattedCreatedOn</td>
+									<td class="text-center">
+										@Html.CheckBox("IsSalePerson", item.IsSalePerson, new { @class = "form-input-styled activeUnactive", data_value = item.EmployeeId })
+									</td>
+									<td class="text-center">
+										@if (isActive)
+										{
+											<span class="badge badge-success badge-pill px-2 py-1">Active</span>
+										}
+										else
+										{
+											<span class="badge badge-secondary badge-pill px-2 py-1">UnActive</span>
+										}
+									</td>
+									<td class="text-center">
+										<div class="list-icons">
+											<a href="#" class="list-icons-item text-primary-600" title="Edit"><i class="icon-pencil7"></i></a>
+										</div>
+									</td>
+								</tr>
+							}
+						}
+					}
+					else
 					{
 						<tr>
-							<td>@item.Person.FirstName, @item.Person.LastName</td>
-							<td>@item.EmployeeDesignation.Title</td>
-							<td>@item.EmployeeDepartment.Title</td>
-
-							<td>@item.EmployeeCode</td>
-
-							<td><a href="#">@item.Person?.Branch?.BranchName</a></td>
-							<td><a href="#">@item.Person?.Branch?.Organization.OrganizationName</a></td>
-
-							<td>@TimeHelper.GetFormattedTimeSpan(item.CreatedOn.Value)</td>
-							<td>
-								@Html.CheckBox("IsSalePerson", item.IsSalePerson, new { @class = "form-input-styled activeUnactive", data_value = item.EmployeeId })
-
-								}
-								else
-								{
-									<input type="checkbox" />
-							
-								}
-							</td>
-							<td>
-								@if (item.IsActive.Value)
-								{
-									<span class="badge  badge-success">Active</span>
-
-
-								}
-								else
-								{
-									<span class="badge badge-secondary">UnActive</span>
-
-								}
-							</td>
-							<td class="text-center">
-								<div class="list-icons">
-									<a  href="#" class="list-icons-item text-primary-600"><i class="icon-pencil7"></i></a>
-								</div>
-							</td>
+							<td colspan="10" class="text-center text-muted py-4">No employees found.</td>
 						</tr>
-
 					}
 				</tbody>
 			</table>
-
 		</div>
 	</div>
-
-
 </div>
+<!-- /content area -->
 
 <script>
 	$(document).on('click', '.activeUnactive', function (e) {
-				var Id = $(this).attr('data-value');
-				var formData={
-				EmployeeId:Id,
-					IsSalePerson: $(this).is(':checked')
-					}
-				$.ajax({
-					url:'/AdminPanel/EmployeeIsSalePerson',
-					method:'POST',
-					data:formData,
-					success:function(result){
-							if(result.statusCode==='200'){
-								Utility.successMessage('Record Updated');
-								setTimeout(function(){
-									location.reload();
+		var Id = $(this).attr('data-value');
+		if (!Id) return;
 
-								},1000)
-							}
-							else{
-								Utility.failMessage('Some issue in Updating Record');
+		var formData = {
+			EmployeeId: Id,
+			IsSalePerson: $(this).is(':checked')
+		};
 
-							}
-					}
-				})
-			});
-
+		$.ajax({
+			url: '/AdminPanel/EmployeeIsSalePerson',
+			method: 'POST',
+			data: formData,
+			success: function (result) {
+				if (result && result.statusCode === '200') {
+					Utility.successMessage('Record Updated');
+					setTimeout(function () {
+						location.reload();
+					}, 1000);
+				} else {
+					Utility.failMessage('Some issue in Updating Record');
+				}
+			}
+		});
+	});
 </script>
-<!-- /content area -->

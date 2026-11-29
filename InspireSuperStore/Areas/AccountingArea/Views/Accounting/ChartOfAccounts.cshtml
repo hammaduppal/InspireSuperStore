@@ -1,147 +1,334 @@
 ﻿@using MainModels.DTOModels
 @model PagesViewModel
 @{
-    ViewData["Title"] = "ChartOfAccounts";
-    Layout = "~/Views/Shared/_Layout.cshtml";
+	ViewData["Title"] = "ChartOfAccounts";
+	Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<div class="page-header page-header-light">
-	<div class="page-header-content header-elements-md-inline">
+<style>
+	.coa-header-card {
+		background: linear-gradient(135deg, #ffffff 0%, #eff6ff 55%, #f0fdfa 100%);
+		border-radius: 14px;
+		box-shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.12);
+	}
 
-		<div class="d-flex">
-			<div class="breadcrumb">
-				<a href="/" class="breadcrumb-item"><i class="icon-home2 mr-2"></i> Home</a>
-				<span class="breadcrumb-item active">Chart of Accounts</span>
+	.coa-hero-icon {
+		width: 48px;
+		height: 48px;
+		border-radius: 14px;
+		background: linear-gradient(135deg, #2563eb 0%, #0d9488 100%);
+		color: #ffffff;
+		box-shadow: 0 8px 18px -4px rgba(37, 99, 235, 0.4);
+	}
+
+	.coa-main-card {
+		border-radius: 16px;
+		border-top: 3px solid #2563eb !important;
+		box-shadow: 0 10px 28px -10px rgba(15, 23, 42, 0.14);
+		overflow: hidden;
+	}
+
+	.coa-tree-panel {
+		background: #f8fafc;
+		border: 1px solid rgba(148, 163, 184, 0.25);
+		border-radius: 12px;
+		padding: 16px;
+	}
+
+	.coa-tree-toolbar {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 10px;
+		margin-bottom: 14px;
+		padding-bottom: 12px;
+		border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+	}
+
+	.coa-search-box {
+		min-width: 240px;
+		max-width: 340px;
+		flex: 1 1 240px;
+	}
+
+	.coa-tree,
+	.coa-tree ul {
+		list-style: none;
+		margin: 0;
+		padding-left: 1.25rem;
+		border-left: 1.5px dashed rgba(37, 99, 235, 0.28);
+	}
+
+	.coa-tree {
+		padding-left: 0.25rem;
+		border-left: none;
+	}
+
+	.coa-node {
+		margin: 0.3rem 0;
+		font-size: 0.96rem;
+	}
+
+	.coa-label {
+		cursor: pointer;
+		display: inline-flex;
+		align-items: center;
+		padding: 5px 10px;
+		border-radius: 8px;
+		transition: background-color 0.15s ease, color 0.15s ease;
+		color: #1e293b;
+		font-weight: 500;
+	}
+
+	.coa-label:hover {
+		background: rgba(37, 99, 235, 0.08);
+		color: #2563eb;
+	}
+
+	.coa-node.has-children > .coa-label {
+		font-weight: 600;
+		color: #0f172a;
+	}
+
+	.coa-node.has-children > .coa-label::before {
+		content: "\eb6c";
+		font-family: 'icomoon';
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 18px;
+		margin-right: 6px;
+		font-size: 0.85rem;
+		color: #2563eb;
+		transition: transform 0.15s ease;
+	}
+
+	.coa-node.has-children:not(.collapsed) > .coa-label::before {
+		transform: rotate(90deg);
+	}
+
+	.coa-node.coa-leaf > .coa-label::before {
+		content: "";
+		width: 8px;
+		height: 8px;
+		border-radius: 50%;
+		background: #0d9488;
+		margin-right: 10px;
+		flex-shrink: 0;
+	}
+
+	.coa-tree li.collapsed > ul {
+		display: none;
+	}
+
+	.coa-node.coa-hidden {
+		display: none;
+	}
+
+	.coa-btn-gradient {
+		background: linear-gradient(135deg, #2563eb 0%, #0d9488 100%);
+		border: none;
+		color: #ffffff !important;
+	}
+</style>
+
+<!-- Page Header / Crumb Area -->
+<div class="page-header page-header-light border-0 mb-3">
+	<div class="page-header-content header-elements-md-inline py-3 coa-header-card px-4 mx-3 mt-3">
+		<div class="d-flex align-items-center justify-content-between w-100 flex-wrap">
+			<div class="d-flex align-items-center">
+				<div class="mr-3 d-flex align-items-center justify-content-center coa-hero-icon">
+					<i class="icon-tree6 font-size-lg"></i>
+				</div>
+				<div>
+					<h4 class="font-weight-bold text-dark mb-1" style="letter-spacing: -0.4px;">Chart of Accounts</h4>
+					<div class="breadcrumb bg-transparent p-0 mb-0 font-size-sm">
+						<a href="/" class="breadcrumb-item text-muted"><i class="icon-home2 mr-1"></i> Home</a>
+						<span class="breadcrumb-item active font-weight-semibold text-primary">Chart of Accounts</span>
+					</div>
+				</div>
 			</div>
-
-			<a href="#" class="header-elements-toggle text-default d-md-none"><i class="icon-more"></i></a>
 		</div>
 	</div>
-
-
 </div>
 
-
-<div class="content">
-
-	<style>
-		.coa-tree, .coa-tree ul {
-			list-style: none;
-			margin: 0;
-			padding-left: 1rem;
-			border-left: 1px dashed rgba(0,0,0,0.08);
-		}
-
-		.coa-node {
-			margin: .25rem 0;
-			font-size: 1.1rem;
-		}
-
-		.coa-label {
-			cursor: pointer;
-			display: inline-block;
-			padding: 2px 6px;
-		}
-
-		.coa-tree li.collapsed > ul {
-			display: none;
-		}
-
-		/* tiny icon before folder/leaf */
-		.coa-label::before {
-			content: "▸";
-			display: inline-block;
-			width: 18px;
-			font-size: 1.2rem;
-			transform-origin: center;
-			transition: transform .12s ease;
-		}
-
-		.coa-node:not(.collapsed) > .coa-label::before {
-			transform: rotate(90deg);
-		}
-
-		.coa-node:not(:has(ul)) > .coa-label::before {
-			content: "";
-		}
-		/* no icon for leaves (if browser supports :has) */
-
-	</style>
-
+<!-- Content area -->
+<div class="content pt-2">
 	<div class="row">
 		<div class="col-md-12">
-
-			<!-- Default unordered list markup -->
-			<div class="card">
-				<div class="card-header header-elements-inline">
-					<h6 class="card-title">Chart of Accounts</h6>
+			<!-- Chart of Accounts tree card -->
+			<div class="card coa-main-card border-0 theme-color">
+				<div class="card-header header-elements-inline py-3 border-bottom">
+					<div class="d-flex align-items-center">
+						<span class="rounded-circle p-2 mr-2 d-flex align-items-center justify-content-center" style="width: 34px; height: 34px; background: rgba(37, 99, 235, 0.14);">
+							<i class="icon-list3 text-primary"></i>
+						</span>
+						<h5 class="card-title font-weight-bold mb-0">Chart of Accounts</h5>
+					</div>
 					<div class="header-elements">
 						<div class="list-icons">
 							<a class="list-icons-item" data-action="collapse"></a>
 							<a class="list-icons-item" data-action="reload"></a>
-							
 						</div>
 					</div>
 				</div>
-			
-				<div class="card-body">
-					<div class="tree-default card card-body border-left-info border-left-2 shadow-0 rounded-left-0">
 
+				<div class="card-body p-4">
+					<div class="coa-tree-panel">
 						<div class="coa-tree-wrap">
-							<div class="coa-tree-buttons" style="margin-bottom: 10px;">
-								<button id="expandAll">Expand All</button>
-								<button id="collapseAll">Collapse All</button>
-							</div>
-							<ul class="coa-tree">
-								@foreach (var root in Model.ChartofAccounts)
-								{
-									@await Html.PartialAsync("_ChartNode", root)
-								}
-							</ul>
-						</div>
-						
+							<div class="coa-tree-toolbar">
+								<div class="coa-search-box">
+									<div class="input-group input-group-sm">
+										<span class="input-group-prepend">
+											<span class="input-group-text bg-white border-right-0">
+												<i class="icon-search4 text-muted"></i>
+											</span>
+										</span>
+										<input type="text" id="coaSearchInput" class="form-control border-left-0" placeholder="Search account name or code..." autocomplete="off" />
+									</div>
+								</div>
 
+								<div class="coa-tree-buttons d-flex align-items-center">
+									<button type="button" id="expandAll" class="btn btn-sm coa-btn-gradient font-weight-semibold rounded-pill px-3 mr-2 shadow-sm">
+										<i class="icon-unfold mr-1"></i> Expand All
+									</button>
+									<button type="button" id="collapseAll" class="btn btn-sm btn-light border font-weight-semibold rounded-pill px-3">
+										<i class="icon-fold mr-1"></i> Collapse All
+									</button>
+								</div>
+							</div>
+
+							@if (Model?.ChartofAccounts != null && Model.ChartofAccounts.Any())
+							{
+								<ul class="coa-tree">
+									@foreach (var root in Model.ChartofAccounts)
+									{
+										if (root != null)
+										{
+											@await Html.PartialAsync("_ChartNode", root)
+										}
+									}
+								</ul>
+								<div id="coaNoResults" class="text-center text-muted py-3 d-none">
+									No matching accounts found.
+								</div>
+							}
+							else
+							{
+								<div class="text-center text-muted py-4">No chart of accounts records found.</div>
+							}
+						</div>
 					</div>
 				</div>
 			</div>
-			<!-- /default unordered list markup -->
-
+			<!-- /Chart of Accounts tree card -->
 		</div>
-
-	
 	</div>
-
-
 </div>
 <!-- /content area -->
+
 <script>
 	document.addEventListener('DOMContentLoaded', function () {
-		// collapse all nodes that have children initially
-		document.querySelectorAll('.coa-tree li').forEach(function(li) {
-			if (li.querySelector('ul')) li.classList.add('collapsed');
+		var treeWrap = document.querySelector('.coa-tree-wrap');
+		if (!treeWrap) return;
+
+		var allItems = Array.from(document.querySelectorAll('.coa-tree li'));
+
+		// Mark parent vs leaf nodes and collapse branches initially
+		allItems.forEach(function (li) {
+			if (li.querySelector('ul')) {
+				li.classList.add('has-children');
+				li.classList.add('collapsed');
+			} else {
+				li.classList.add('coa-leaf');
+			}
 		});
 
-		// use event delegation for toggling individual nodes
-		document.querySelector('.coa-tree-wrap').addEventListener('click', function (e) {
+		// Toggle individual branch on label click
+		treeWrap.addEventListener('click', function (e) {
 			var lbl = e.target.closest('.coa-label');
 			if (!lbl) return;
 			var li = lbl.closest('li');
 			if (!li) return;
-			if (li.querySelector('ul')) li.classList.toggle('collapsed');
+			if (li.querySelector('ul')) {
+				li.classList.toggle('collapsed');
+			}
 		});
 
 		// Expand All
-		document.getElementById('expandAll').addEventListener('click', function () {
-			document.querySelectorAll('.coa-tree li').forEach(function(li) {
-				if (li.querySelector('ul')) li.classList.remove('collapsed');
+		var expandBtn = document.getElementById('expandAll');
+		if (expandBtn) {
+			expandBtn.addEventListener('click', function () {
+				allItems.forEach(function (li) {
+					if (li.querySelector('ul')) {
+						li.classList.remove('collapsed');
+					}
+				});
 			});
-		});
+		}
 
 		// Collapse All
-		document.getElementById('collapseAll').addEventListener('click', function () {
-			document.querySelectorAll('.coa-tree li').forEach(function(li) {
-				if (li.querySelector('ul')) li.classList.add('collapsed');
+		var collapseBtn = document.getElementById('collapseAll');
+		if (collapseBtn) {
+			collapseBtn.addEventListener('click', function () {
+				allItems.forEach(function (li) {
+					if (li.querySelector('ul')) {
+						li.classList.add('collapsed');
+					}
+				});
 			});
-		});
+		}
+
+		// Live filter with automatic expansion of matching branches
+		var searchInput = document.getElementById('coaSearchInput');
+		var noResultsEl = document.getElementById('coaNoResults');
+		if (searchInput) {
+			searchInput.addEventListener('input', function () {
+				var term = (searchInput.value || '').trim().toLowerCase();
+
+				if (!term) {
+					allItems.forEach(function (li) {
+						li.classList.remove('coa-hidden');
+						if (li.classList.contains('has-children')) {
+							li.classList.add('collapsed');
+						}
+					});
+					if (noResultsEl) noResultsEl.classList.add('d-none');
+					return;
+				}
+
+				var visibleCount = 0;
+
+				allItems.forEach(function (li) {
+					li.classList.add('coa-hidden');
+				});
+
+				allItems.forEach(function (li) {
+					var lbl = li.querySelector(':scope > .coa-label');
+					var text = (lbl ? lbl.textContent : li.textContent || '').toLowerCase();
+
+					if (text.indexOf(term) !== -1) {
+						li.classList.remove('coa-hidden');
+						visibleCount++;
+
+						var parentLi = li.parentElement ? li.parentElement.closest('li') : null;
+						while (parentLi) {
+							parentLi.classList.remove('coa-hidden');
+							parentLi.classList.remove('collapsed');
+							parentLi = parentLi.parentElement ? parentLi.parentElement.closest('li') : null;
+						}
+					}
+				});
+
+				if (noResultsEl) {
+					if (visibleCount === 0) {
+						noResultsEl.classList.remove('d-none');
+					} else {
+						noResultsEl.classList.add('d-none');
+					}
+				}
+			});
+		}
 	});
 </script>

@@ -1,127 +1,225 @@
 ﻿@using MainModels.DTOModels
 @model PagesViewModel
 @{
-    ViewData["Title"] = "TrialBalance";
-    Layout = "~/Views/Shared/_Layout.cshtml";
+	ViewData["Title"] = "TrialBalance";
+	Layout = "~/Views/Shared/_Layout.cshtml";
 	int count = 1;
 }
 
-<div class="page-header page-header-light">
-	<div class="page-header-content header-elements-md-inline">
+<style>
+	.tb-header-card {
+		background: linear-gradient(135deg, #ffffff 0%, #eff6ff 55%, #f0fdfa 100%);
+		border-radius: 14px;
+		box-shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.12);
+	}
 
-		<div class="d-flex">
-			<div class="breadcrumb">
-				<a href="/" class="breadcrumb-item"><i class="icon-home2 mr-2"></i> Home</a>
-				<span class="breadcrumb-item active">Trial Balances</span>
-			</div>
+	.tb-hero-icon {
+		width: 48px;
+		height: 48px;
+		border-radius: 14px;
+		background: linear-gradient(135deg, #2563eb 0%, #0d9488 100%);
+		color: #ffffff;
+		box-shadow: 0 8px 18px -4px rgba(37, 99, 235, 0.4);
+	}
 
-			<a href="#" class="header-elements-toggle text-default d-md-none"><i class="icon-more"></i></a>
-		</div>
-	</div>
+	.tb-main-card {
+		border-radius: 16px;
+		border-top: 3px solid #2563eb !important;
+		box-shadow: 0 10px 28px -10px rgba(15, 23, 42, 0.14);
+		overflow: hidden;
+	}
 
+	.tb-filter-bar {
+		background: #f8fafc;
+		border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+		padding: 14px 20px;
+	}
 
-</div>
-<!-- Content area -->
-<div class="content">
+	.tb-run-btn {
+		background: linear-gradient(135deg, #2563eb 0%, #0d9488 100%);
+		border: none;
+		color: #ffffff !important;
+		transition: transform 0.18s ease, box-shadow 0.18s ease;
+	}
 
-	<!-- Invoice archive -->
-	<div class="card shadow-5">
-		<div class="card-header header-elements-inline">
-			<h5 class="card-title">Trial Balance</h5>
-			<div class="header-elements">
+		.tb-run-btn:hover {
+			transform: translateY(-1px);
+			box-shadow: 0 8px 18px -4px rgba(37, 99, 235, 0.4) !important;
+		}
 
-				<div class="header-elements d-none">
-					<div class="d-flex justify-content-center">
-						<div class="row g-2 align-items-end">
-							<div class="col-auto">
-								<label>From</label>
-								<input id="fromDate" class="form-control" type="date" />
-							</div>
-							<div class="col-auto">
-								<label>To</label>
-								<input id="toDate" class="form-control" type="date" />
-							</div>
-							<div class="col-auto">
-								<button id="btnLoad" class="btn btn-primary">Run</button>
-							</div>
-							<div class="col-auto">
-								<button id="btnExport" class="btn btn-outline-secondary">Export CSV</button>
-							</div>
-						</div>
+	.tb-container-area {
+		min-height: 160px;
+		font-variant-numeric: tabular-nums;
+	}
+</style>
+
+<!-- Page Header / Crumb Area -->
+<div class="page-header page-header-light border-0 mb-3">
+	<div class="page-header-content header-elements-md-inline py-3 tb-header-card px-4 mx-3 mt-3">
+		<div class="d-flex align-items-center justify-content-between w-100 flex-wrap">
+			<div class="d-flex align-items-center">
+				<div class="mr-3 d-flex align-items-center justify-content-center tb-hero-icon">
+					<i class="icon-balance font-size-lg"></i>
+				</div>
+				<div>
+					<h4 class="font-weight-bold text-dark mb-1" style="letter-spacing: -0.4px;">Trial Balances</h4>
+					<div class="breadcrumb bg-transparent p-0 mb-0 font-size-sm">
+						<a href="/" class="breadcrumb-item text-muted"><i class="icon-home2 mr-1"></i> Home</a>
+						<span class="breadcrumb-item active font-weight-semibold text-primary">Trial Balances</span>
 					</div>
 				</div>
 			</div>
 		</div>
+	</div>
+</div>
 
-		<hr />
+<!-- Content area -->
+<div class="content pt-2">
+	<!-- Trial Balance card -->
+	<div class="card tb-main-card border-0 theme-color">
+		<div class="card-header header-elements-inline py-3 border-bottom">
+			<div class="d-flex align-items-center">
+				<span class="rounded-circle p-2 mr-2 d-flex align-items-center justify-content-center" style="width: 34px; height: 34px; background: rgba(37, 99, 235, 0.14);">
+					<i class="icon-list3 text-primary"></i>
+				</span>
+				<h5 class="card-title font-weight-bold mb-0">Trial Balance</h5>
+			</div>
+			<div class="header-elements">
+				<span id="tbRangeBadge" class="badge badge-flat border-primary text-primary badge-pill font-weight-semibold px-3 py-1">
+					Period
+				</span>
+			</div>
+		</div>
 
-		<div id="tbContainer">
+		<div class="tb-filter-bar">
+			<div class="row align-items-end">
+				<div class="col-sm-6 col-md-3 mb-2 mb-md-0">
+					<label for="fromDate" class="font-weight-semibold mb-1 small text-muted">From</label>
+					<input id="fromDate" class="form-control" type="date" />
+				</div>
+				<div class="col-sm-6 col-md-3 mb-2 mb-md-0">
+					<label for="toDate" class="font-weight-semibold mb-1 small text-muted">To</label>
+					<input id="toDate" class="form-control" type="date" />
+				</div>
+				<div class="col-auto">
+					<button type="button" id="btnLoad" class="btn tb-run-btn font-weight-semibold rounded-pill px-4 shadow-sm">
+						<i class="icon-play3 mr-1"></i> Run
+					</button>
+				</div>
+				<div class="col-auto">
+					<button type="button" id="btnExport" class="btn btn-outline-secondary font-weight-semibold rounded-pill px-3">
+						<i class="icon-file-excel mr-1"></i> Export CSV
+					</button>
+				</div>
+			</div>
+		</div>
+
+		<div id="tbContainer" class="tb-container-area p-3">
 			<!-- Partial will be injected here -->
 			<div class="text-muted p-3">Select a date range and click <strong>Run</strong>.</div>
 		</div>
-    </div>
-	<!-- /invoice archive -->
-
+	</div>
+	<!-- /Trial Balance card -->
 </div>
 <!-- /content area -->
 
 <script>
-    $(function () {
-        var $btn = $('#btnLoad');
-        var svcUrl = '@Url.Action("_GetTrialBalance", "Accounting", new { area = "AccountingArea" })';
+	$(function() {
+		var $btn = $('#btnLoad');
+		var svcUrl = '@Url.Action("_GetTrialBalance", "Accounting", new { area = "AccountingArea" })';
 
-        function loadTrialBalance() {
-            var from = $('#fromDate').val();
-            var to = $('#toDate').val();
+		function formatLocalDate(d) {
+			var year = d.getFullYear();
+			var month = String(d.getMonth() + 1).padStart(2, '0');
+			var day = String(d.getDate()).padStart(2, '0');
+			return year + '-' + month + '-' + day;
+		}
 
-            if (!from || !to) {
-                alert('Please select both From and To dates.');
-                return;
-            }
+		function updateRangeBadge(from, to) {
+			if (from && to) {
+				$('#tbRangeBadge').text(from + ' to ' + to);
+			} else {
+				$('#tbRangeBadge').text('Period');
+			}
+		}
 
-            $btn.prop('disabled', true).text('Loading...');
-            $('#tbContainer').html('<div class="text-center p-3">Loading...</div>');
+		function escapeCsvValue(val) {
+			var str = String(val == null ? '' : val).replace(/"/g, '""');
+			return '"' + str + '"';
+		}
 
-            $.get(svcUrl, { fromDate: from, toDate: to })
-                .done(function (html) {
-                    $('#tbContainer').html(html);
-                })
-                .fail(function () {
-                    $('#tbContainer').html('<div class="text-danger p-3">Error loading report. Try again.</div>');
-                })
-                .always(function () {
-                    $btn.prop('disabled', false).text('Run');
-                });
-        }
+		function loadTrialBalance() {
+			var from = $('#fromDate').val();
+			var to = $('#toDate').val();
 
-        // set defaults: first day of month -> today
-        var today = new Date().toISOString().slice(0,10);
-        $('#toDate').val(today);
-        var firstOfMonth = today.slice(0,8) + '01';
-        $('#fromDate').val(firstOfMonth);
+			if (!from || !to) {
+				if (typeof Utility !== 'undefined' && Utility.infoMessage) {
+					Utility.infoMessage('Please select both From and To dates.');
+				} else {
+					alert('Please select both From and To dates.');
+				}
+				return;
+			}
 
-        // wire button
-        $btn.on('click', loadTrialBalance);
+			updateRangeBadge(from, to);
+			$btn.prop('disabled', true).html('<i class="icon-spinner2 spinner mr-1"></i> Loading...');
+			$('#tbContainer').html('<div class="text-center text-muted p-4"><i class="icon-spinner2 spinner mr-2"></i> Loading...</div>');
 
-        // optional: auto-run once on load
-        loadTrialBalance();
+			$.get(svcUrl, { fromDate: from, toDate: to })
+				.done(function(html) {
+					$('#tbContainer').html(html);
+				})
+				.fail(function() {
+					$('#tbContainer').html('<div class="text-danger p-4 font-weight-semibold"><i class="icon-warning22 mr-1"></i> Error loading report. Try again.</div>');
+				})
+				.always(function() {
+					$btn.prop('disabled', false).html('<i class="icon-play3 mr-1"></i> Run');
+				});
+		}
 
-        // Export CSV (simple client-side conversion)
-        $('#btnExport').on('click', function () {
-            var rows = [];
-            $('#tbContainer table tbody tr').each(function () {
-                var cols = $(this).find('td').map(function () { return $(this).text().trim(); }).get();
-                if (cols.length) rows.push(cols.join(','));
-            });
-            if (!rows.length) { alert('No data to export'); return; }
-            var csv = 'Account Code,Account Name,Type,Debit,Credit\\n' + rows.join('\\n');
-            var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-            var link = document.createElement('a');
-            link.href = URL.createObjectURL(blob);
-            link.download = 'TrialBalance.csv';
-            document.body.appendChild(link);
-            link.click();
-            link.remove();
-        });
-    });
+		// set defaults: first day of month -> today
+		var now = new Date();
+		var today = formatLocalDate(now);
+		var firstOfMonth = formatLocalDate(new Date(now.getFullYear(), now.getMonth(), 1));
+		$('#toDate').val(today);
+		$('#fromDate').val(firstOfMonth);
+		updateRangeBadge(firstOfMonth, today);
+
+		// wire button
+		$btn.on('click', loadTrialBalance);
+
+		// optional: auto-run once on load
+		loadTrialBalance();
+
+		// Export CSV (client-side conversion)
+		$('#btnExport').on('click', function() {
+			var rows = [];
+			$('#tbContainer table tbody tr').each(function() {
+				var cols = $(this).find('td').map(function() {
+					return escapeCsvValue($(this).text().trim());
+				}).get();
+				if (cols.length) rows.push(cols.join(','));
+			});
+
+			if (!rows.length) {
+				if (typeof Utility !== 'undefined' && Utility.infoMessage) {
+					Utility.infoMessage('No data to export');
+				} else {
+					alert('No data to export');
+				}
+				return;
+			}
+
+			var csv = 'Account Code,Account Name,Type,Debit,Credit\n' + rows.join('\n');
+			var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+			var url = URL.createObjectURL(blob);
+			var link = document.createElement('a');
+			link.href = url;
+			link.download = 'TrialBalance.csv';
+			document.body.appendChild(link);
+			link.click();
+			link.remove();
+			setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+		});
+	});
 </script>

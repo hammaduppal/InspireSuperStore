@@ -5,89 +5,152 @@
 	Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<div class="page-header page-header-light">
-	<div class="page-header-content header-elements-md-inline">
+<style>
+	.sup-header-card {
+		background: linear-gradient(135deg, #ffffff 0%, #eff6ff 55%, #f0fdfa 100%);
+		border-radius: 14px;
+		box-shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.12);
+	}
 
-		<div class="d-flex">
-			<div class="breadcrumb">
-				<a href="/" class="breadcrumb-item"><i class="icon-home2 mr-2"></i> Home</a>
-				<a href="/supplier/suppliers" class="breadcrumb-item"><i class="icon-store2  mr-2"></i> Suppliers</a>
+	.sup-hero-icon {
+		width: 48px;
+		height: 48px;
+		border-radius: 14px;
+		background: linear-gradient(135deg, #2563eb 0%, #0d9488 100%);
+		color: #ffffff;
+		box-shadow: 0 8px 18px -4px rgba(37, 99, 235, 0.4);
+	}
 
+	.sup-main-card {
+		border-radius: 16px;
+		border-top: 3px solid #2563eb !important;
+		box-shadow: 0 10px 28px -10px rgba(15, 23, 42, 0.14);
+		overflow: hidden;
+	}
 
-				<span class="breadcrumb-item active">Add Supplier</span>
+	.sup-section-title {
+		font-size: 12px;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.5px;
+		color: #2563eb;
+		padding-bottom: 6px;
+		border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+		margin-bottom: 14px;
+	}
+
+	.sup-submit-btn {
+		background: linear-gradient(135deg, #2563eb 0%, #0d9488 100%);
+		border: none;
+		color: #ffffff !important;
+		transition: transform 0.18s ease, box-shadow 0.18s ease;
+	}
+
+	.sup-submit-btn:hover {
+		transform: translateY(-1px);
+		box-shadow: 0 8px 18px -4px rgba(37, 99, 235, 0.4) !important;
+	}
+</style>
+
+<!-- Page Header / Crumb Area -->
+<div class="page-header page-header-light border-0 mb-3">
+	<div class="page-header-content header-elements-md-inline py-3 sup-header-card px-4 mx-3 mt-3">
+		<div class="d-flex align-items-center justify-content-between w-100 flex-wrap">
+			<div class="d-flex align-items-center">
+				<div class="mr-3 d-flex align-items-center justify-content-center sup-hero-icon">
+					<i class="icon-user-plus font-size-lg"></i>
+				</div>
+				<div>
+					<h4 class="font-weight-bold text-dark mb-1" style="letter-spacing: -0.4px;">Add Supplier</h4>
+					<div class="breadcrumb bg-transparent p-0 mb-0 font-size-sm">
+						<a href="/" class="breadcrumb-item text-muted"><i class="icon-home2 mr-1"></i> Home</a>
+						<a href="/supplier/suppliers" class="breadcrumb-item text-muted"><i class="icon-store2 mr-1"></i> Suppliers</a>
+						<span class="breadcrumb-item active font-weight-semibold text-primary">Add Supplier</span>
+					</div>
+				</div>
 			</div>
-
-			<a href="#" class="header-elements-toggle text-default d-md-none"><i class="icon-more"></i></a>
 		</div>
 	</div>
-
-
 </div>
-<div class="content">
+
+<!-- Content area -->
+<div class="content pt-2">
 	<!-- Form validation -->
-	<div class="card shadow-5">
-		
+	<div class="card sup-main-card border-0 theme-color">
+		<div class="card-header header-elements-inline py-3 border-bottom">
+			<div class="d-flex align-items-center">
+				<span class="rounded-circle p-2 mr-2 d-flex align-items-center justify-content-center" style="width: 34px; height: 34px; background: rgba(37, 99, 235, 0.14);">
+					<i class="icon-store2 text-primary"></i>
+				</span>
+				<h5 class="card-title font-weight-bold mb-0">Supplier Information</h5>
+			</div>
+		</div>
 
-		<div class="card-body">
-
+		<div class="card-body p-4">
 			<form id="addNewSupplier" class="form-validate-jquery" action="#">
-
-
-				<fieldset class="mb-3 ">
-					<legend class="text-uppercase font-size-sm font-weight-bold">Add Supplier</legend>
-				
+				<fieldset class="mb-3">
+					<div class="sup-section-title">
+						<i class="icon-office mr-1"></i> Business Details
+					</div>
 
 					<div class="row">
 						<div class="col-lg-5">
 							<div class="form-group row">
-								<label for="supplierBusinessName" class="col-form-label col-lg-4">Supplier Business<span class="text-danger">*</span></label>
+								<label for="supplierBusinessName" class="col-form-label col-lg-4 font-weight-semibold">
+									Supplier Business <span class="text-danger">*</span>
+								</label>
 								<div class="col-lg-8">
-									<input type="text" id="supplierBusinessName" name="supplierBusinessName" class="form-control" autocomplete="off" required placeholder="supplier Business Name" />
+									<input type="text" id="supplierBusinessName" name="supplierBusinessName" class="form-control" autocomplete="off" required placeholder="Supplier Business Name" />
 								</div>
 							</div>
 						</div>
+
 						<div class="col-lg-5">
 							<div class="form-group row">
-								<label for="supplierCode" class="col-form-label col-lg-3">Supplier Code <span class="text-danger">*</span></label>
+								<label for="supplierCode" class="col-form-label col-lg-3 font-weight-semibold">
+									Supplier Code
+								</label>
 								<div class="col-lg-9">
-									<div class="form-group-feedback form-group-feedback-right">
-										<input type="text" id="supplierCode" name="supplierCode" class="form-control" autocomplete="off" required placeholder="supplier Code" />
-									</div>
+									<input type="text" id="supplierCode" name="supplierCode" class="form-control" autocomplete="off" placeholder="Supplier Code" />
 								</div>
 							</div>
 						</div>
+
 						<div class="col-lg-2">
 							<div class="form-group row">
-								<label for="ntn" class="col-form-label col-lg-3">Ntn <span class="text-danger">*</span></label>
+								<label for="ntn" class="col-form-label col-lg-3 font-weight-semibold">
+									NTN
+								</label>
 								<div class="col-lg-9">
-									<div class="form-group-feedback form-group-feedback-right">
-										<input type="text" id="ntn" name="ntn" class="form-control" autocomplete="off" required placeholder="Ntn" />
-									</div>
+									<input type="text" id="ntn" name="ntn" class="form-control" autocomplete="off" placeholder="NTN" />
 								</div>
 							</div>
 						</div>
+					</div>
 
-
-
-
+					<div class="sup-section-title mt-3">
+						<i class="icon-user mr-1"></i> Contact Person Details
 					</div>
 
 					<div class="row">
 						<div class="col-lg-6">
 							<div class="form-group row">
-								<label for="FirstName" class="col-form-label col-lg-3">First Name <span class="text-danger">*</span></label>
+								<label for="FirstName" class="col-form-label col-lg-3 font-weight-semibold">
+									First Name <span class="text-danger">*</span>
+								</label>
 								<div class="col-lg-9">
 									<input type="text" id="FirstName" name="FirstName" class="form-control" required placeholder="First Name" />
 								</div>
 							</div>
 						</div>
+
 						<div class="col-lg-6">
 							<div class="form-group row">
-								<label for="LastName" class="col-form-label col-lg-3">Last Name <span class="text-danger">*</span></label>
+								<label for="LastName" class="col-form-label col-lg-3 font-weight-semibold">
+									Last Name
+								</label>
 								<div class="col-lg-9">
-									<div class="form-group-feedback form-group-feedback-right">
-										<input type="text" id="LastName" name="LastName" class="form-control" required placeholder="Last Name" />
-									</div>
+									<input type="text" id="LastName" name="LastName" class="form-control" placeholder="Last Name" />
 								</div>
 							</div>
 						</div>
@@ -96,19 +159,22 @@
 					<div class="row">
 						<div class="col-lg-6">
 							<div class="form-group row">
-								<label for="Email" class="col-form-label col-lg-3">User Email <span class="text-danger">*</span></label>
+								<label for="Email" class="col-form-label col-lg-3 font-weight-semibold">
+									User Email <span class="text-danger">*</span>
+								</label>
 								<div class="col-lg-9">
 									<input type="email" id="Email" name="Email" autocomplete="off" class="form-control" required placeholder="User Email" />
 								</div>
 							</div>
 						</div>
+
 						<div class="col-lg-6">
 							<div class="form-group row">
-								<label for="Mobile" class="col-form-label col-lg-3">Mobile <span class="text-danger">*</span></label>
+								<label for="Mobile" class="col-form-label col-lg-3 font-weight-semibold">
+									Mobile
+								</label>
 								<div class="col-lg-9">
-									<div class="form-group-feedback form-group-feedback-right">
-										<input type="text" id="Mobile" name="MobileNumber" class="form-control" required placeholder="Mobile" autocomplete="off" />
-									</div>
+									<input type="text" id="Mobile" name="MobileNumber" class="form-control" placeholder="Mobile" autocomplete="off" />
 								</div>
 							</div>
 						</div>
@@ -117,118 +183,127 @@
 					<div class="row">
 						<div class="col-lg-6">
 							<div class="form-group row">
-								<label for="Cnic" class="col-form-label col-lg-3">User CNIC <span class="text-danger">*</span></label>
+								<label for="Cnic" class="col-form-label col-lg-3 font-weight-semibold">
+									User CNIC
+								</label>
 								<div class="col-lg-9">
-									<input type="text" id="Cnic" name="Cnic" class="form-control" required placeholder="User CNIC" autocomplete="off" />
+									<input type="text" id="Cnic" name="Cnic" class="form-control" placeholder="User CNIC" autocomplete="off" />
 								</div>
 							</div>
 						</div>
+
 						<div class="col-lg-6">
 							<div class="form-group row">
-								<label for="SocialSecurity" class="col-form-label col-lg-3">Social Security <span class="text-danger">*</span></label>
+								<label for="SocialSecurity" class="col-form-label col-lg-3 font-weight-semibold">
+									Social Security
+								</label>
 								<div class="col-lg-9">
-									<div class="form-group-feedback form-group-feedback-right">
-										<input type="text" id="SocialSecurity" name="SocialSecurity" class="form-control" required autocomplete="off" placeholder="Social Security" />
-									</div>
+									<input type="text" id="SocialSecurity" name="SocialSecurity" class="form-control" autocomplete="off" placeholder="Social Security" />
 								</div>
 							</div>
 						</div>
 					</div>
 
+					<div class="sup-section-title mt-3">
+						<i class="icon-location4 mr-1"></i> Address Details
+					</div>
+
 					<div class="form-group">
-						<label>Lane Address One:</label>
+						<label class="font-weight-semibold">Lane Address One:</label>
 						<input id="addressOne" type="text" class="form-control" placeholder="Lane Address One" />
 					</div>
+
 					<div class="form-group">
-						<label>Lane Address Two:</label>
+						<label class="font-weight-semibold">Lane Address Two:</label>
 						<input id="addressTwo" type="text" class="form-control" placeholder="Lane Address Two" />
 					</div>
+
 					<div class="row">
 						<div class="col-lg-6">
 							<div class="form-group">
-								<label>Near Famous Place:</label>
+								<label class="font-weight-semibold">Near Famous Place:</label>
 								<input id="famousPlace" type="text" class="form-control" placeholder="Near Famous Place" />
 							</div>
 						</div>
 						<div class="col-lg-6">
 							<div class="form-group">
-								<label>Area:</label>
+								<label class="font-weight-semibold">Area:</label>
 								<input id="area" type="text" class="form-control" placeholder="Area" />
 							</div>
 						</div>
 					</div>
 
-					@await Html.PartialAsync("~/Views/Shared/CountryStateCity.cshtml", Model)
-
+					@if (Model != null)
+					{
+						@await Html.PartialAsync("~/Views/Shared/CountryStateCity.cshtml", Model)
+					}
 				</fieldset>
 
-
-				<div class="d-flex justify-content-end align-items-center">
-					<button type="reset" class="btn btn-light" id="reset">Reset <i class="icon-reload-alt ml-2"></i></button>
-					<button id="addnewSupplierBtn" type="submit" class="btn btn-primary ml-3">Submit <i class="icon-paperplane ml-2"></i></button>
+				<div class="d-flex justify-content-end align-items-center pt-2 border-top">
+					<button type="reset" class="btn btn-light rounded-pill px-3" id="reset">
+						Reset <i class="icon-reload-alt ml-2"></i>
+					</button>
+					<button id="addnewSupplierBtn" type="submit" class="btn sup-submit-btn font-weight-semibold rounded-pill px-4 ml-3 shadow-sm">
+						Submit <i class="icon-paperplane ml-2"></i>
+					</button>
 				</div>
 			</form>
 		</div>
 	</div>
 	<!-- /form validation -->
-	
-
-
-
 </div>
 
-
 <script>
-	$(document).ready(function(){
-			$('#addNewSupplier').submit(async function(e){
-				e.preventDefault();
-				Utility.SpinnerMessageParent('newuseraddBtn','Loading..');
-				var formData={
-						SupplierBusinessName: $('#supplierBusinessName').val(),
-						SupplierCode: $('#supplierCode').val(),
-						Ntn: $('#ntn').val(),
+	$(document).ready(function () {
+		$('#addNewSupplier').submit(async function (e) {
+			e.preventDefault();
+			Utility.SpinnerMessageParent('newuseraddBtn', 'Loading..');
 
-					Person:{
-						FirstName: $('#FirstName').val(),
-						LastName: $('#LastName').val(),
-						Email: $('#Email').val(),
-						MobileNumber: $('#Mobile').val(),
-						Cnic: $('#Cnic').val(),
-						BranchId:$('#branch').val(),
-						SocialSecurity: $('#SocialSecurity').val(),
-						LaneAddress:[{
-							LaneAddressOne: $('#addressOne').val(),
-							LaneAddressTwo: $('#addressTwo').val(),
-							FamousPlace: $('#famousPlace').val(),
-							Area: $('#area').val(),
-							CityId: $('#city').val(),
-						}]
-					}
-
+			var formData = {
+				SupplierBusinessName: $('#supplierBusinessName').val(),
+				SupplierCode: $('#supplierCode').val(),
+				Ntn: $('#ntn').val(),
+				Person: {
+					FirstName: $('#FirstName').val(),
+					LastName: $('#LastName').val(),
+					Email: $('#Email').val(),
+					MobileNumber: $('#Mobile').val(),
+					Cnic: $('#Cnic').val(),
+					BranchId: $('#branch').val(),
+					SocialSecurity: $('#SocialSecurity').val(),
+					LaneAddress: [{
+						LaneAddressOne: $('#addressOne').val(),
+						LaneAddressTwo: $('#addressTwo').val(),
+						FamousPlace: $('#famousPlace').val(),
+						Area: $('#area').val(),
+						CityId: $('#city').val()
+					}]
 				}
+			};
 
+			var objectData = {
+				data: formData,
+				url: '/Supplier/AddSupplierForm'
+			};
 
-				var objectData={
-				data:formData,
-				url:'/Supplier/AddSupplierForm'
-				}
-				debugger
-				const result = await Utility.RequestDataAjax(objectData);
-				Utility.StopSpinnerMessageParent('newuseraddBtn');
-				if(result.statusCode==='200'){
+			const result = await Utility.RequestDataAjax(objectData);
+			Utility.StopSpinnerMessageParent('newuseraddBtn');
+
+			if (!result) {
+				Utility.failMessage('Unable to save supplier.');
+				return;
+			}
+
+			if (result.statusCode === '200') {
 				$('#reset').click();
-					Utility.successMessage(result.Message);
-				}
-				else if(result.statusCode==='201'){
-					Utility.infoMessage(result.Message);
-				}
-				else if(result.statusCode==='202'){
-					Utility.infoMessage(result.Message);
-				}
-				else{
-					Utility.failMessage(result.Message);
-				}
-			})
-
-	})
+				Utility.successMessage(result.Message);
+			} else if (result.statusCode === '201') {
+				Utility.infoMessage(result.Message);
+			} else if (result.statusCode === '202') {
+				Utility.infoMessage(result.Message);
+			} else {
+				Utility.failMessage(result.Message);
+			}
+		});
+	});
 </script>

@@ -1,85 +1,214 @@
 ﻿@using MainModels.DTOModels
 @model PagesViewModel
 @{
-    ViewData["Title"] = "JournalEntries";
-    Layout = "~/Views/Shared/_Layout.cshtml";
+	ViewData["Title"] = "JournalEntries";
+	Layout = "~/Views/Shared/_Layout.cshtml";
 	int count = 1;
 }
 
-<div class="page-header page-header-light">
-	<div class="page-header-content header-elements-md-inline">
+<style>
+	.je-header-card {
+		background: linear-gradient(135deg, #ffffff 0%, #eff6ff 55%, #f0fdfa 100%);
+		border-radius: 14px;
+		box-shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.12);
+	}
 
-		<div class="d-flex">
-			<div class="breadcrumb">
-				<a href="/" class="breadcrumb-item"><i class="icon-home2 mr-2"></i> Home</a>
-				<span class="breadcrumb-item active">Journal Entries</span>
-			</div>
+	.je-hero-icon {
+		width: 48px;
+		height: 48px;
+		border-radius: 14px;
+		background: linear-gradient(135deg, #2563eb 0%, #0d9488 100%);
+		color: #ffffff;
+		box-shadow: 0 8px 18px -4px rgba(37, 99, 235, 0.4);
+	}
 
-			<a href="#" class="header-elements-toggle text-default d-md-none"><i class="icon-more"></i></a>
-		</div>
-	</div>
+	.je-main-card {
+		border-radius: 16px;
+		border-top: 3px solid #2563eb !important;
+		box-shadow: 0 10px 28px -10px rgba(15, 23, 42, 0.14);
+		overflow: hidden;
+	}
 
+	.je-table {
+		font-variant-numeric: tabular-nums;
+	}
 
-</div>
+	.je-table thead th {
+		background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+		color: #f8fafc;
+		font-size: 11px;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.5px;
+		border-color: rgba(148, 163, 184, 0.25) !important;
+		white-space: nowrap;
+		padding: 12px 14px;
+	}
 
-<!-- Content area -->
-<div class="content">
+	.je-entry-row td {
+		background: linear-gradient(90deg, rgba(37, 99, 235, 0.10) 0%, rgba(13, 148, 136, 0.08) 100%) !important;
+		border-top: 2px solid rgba(37, 99, 235, 0.35) !important;
+		border-bottom: 1px solid rgba(37, 99, 235, 0.22) !important;
+		font-weight: 600;
+		color: #0f172a;
+		vertical-align: middle !important;
+		padding: 11px 14px;
+	}
 
-	<!-- Invoice archive -->
-	<div class="card shadow-5">
-		<div class="card-header header-elements-inline">
-			<h5 class="card-title">Journal Enteries</h5>
-			<div class="header-elements">
+	.je-line-row td {
+		background-color: #ffffff;
+		vertical-align: middle !important;
+		padding: 9px 14px;
+		font-size: 0.92rem;
+		color: #334155;
+		border-color: rgba(148, 163, 184, 0.2) !important;
+	}
 
-				<div class="header-elements d-none">
-					<div class="d-flex justify-content-center">
+	.je-line-row:hover td {
+		background-color: #f8fafc !important;
+	}
+
+	.je-account-cell {
+		padding-left: 28px !important;
+		position: relative;
+	}
+
+	.je-account-cell::before {
+		content: "";
+		position: absolute;
+		left: 14px;
+		top: 0;
+		bottom: 50%;
+		width: 10px;
+		border-left: 1.5px dashed #94a3b8;
+		border-bottom: 1.5px dashed #94a3b8;
+		border-bottom-left-radius: 4px;
+	}
+
+	.je-debit-val {
+		color: #0f766e;
+		font-weight: 600;
+	}
+
+	.je-credit-val {
+		color: #1d4ed8;
+		font-weight: 600;
+	}
+</style>
+
+<!-- Page Header / Crumb Area -->
+<div class="page-header page-header-light border-0 mb-3">
+	<div class="page-header-content header-elements-md-inline py-3 je-header-card px-4 mx-3 mt-3">
+		<div class="d-flex align-items-center justify-content-between w-100 flex-wrap">
+			<div class="d-flex align-items-center">
+				<div class="mr-3 d-flex align-items-center justify-content-center je-hero-icon">
+					<i class="icon-book3 font-size-lg"></i>
+				</div>
+				<div>
+					<h4 class="font-weight-bold text-dark mb-1" style="letter-spacing: -0.4px;">Journal Entries</h4>
+					<div class="breadcrumb bg-transparent p-0 mb-0 font-size-sm">
+						<a href="/" class="breadcrumb-item text-muted"><i class="icon-home2 mr-1"></i> Home</a>
+						<span class="breadcrumb-item active font-weight-semibold text-primary">Journal Entries</span>
 					</div>
 				</div>
 			</div>
 		</div>
-
-        <table class="table table-bordered">
-            <thead>
-                <tr>
-                    <th>Entry #</th>
-                    <th>Date</th>
-                    <th>Reference</th>
-                    <th>Description</th>
-                    <th>Module</th>
-                    <th>Total Debit</th>
-                    <th>Total Credit</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var entry in Model.JournalEnteries.OrderBy(x=>x.EntryNumber))
-                {
-                    <tr class="table-primary">
-                        <td>@entry.EntryNumber</td>
-                        <td>@entry.EntryDate.ToShortDateString()</td>
-                        <td>@entry.ReferenceNumber</td>
-                        <td>@entry.Description</td>
-                        <td>@entry.SourceModule</td>
-                        <td>@entry.TotalDebit</td>
-                        <td>@entry.TotalCredit</td>
-                    </tr>
-
-                    @foreach (var line in entry.JournalLines)
-                    {
-                        <tr>
-                            <td></td>
-                            <td colspan="2">@line.AccountCode - @line.AccountName</td>
-                            <td>@line.Description</td>
-                            <td></td>
-                            <td>@line.Debit</td>
-                            <td>@line.Credit</td>
-                        </tr>
-                    }
-                }
-            </tbody>
-        </table>
-
 	</div>
-	<!-- /invoice archive -->
+</div>
 
+<!-- Content area -->
+<div class="content pt-2">
+	<!-- Journal archive -->
+	<div class="card je-main-card border-0 theme-color">
+		<div class="card-header header-elements-inline py-3 border-bottom">
+			<div class="d-flex align-items-center">
+				<span class="rounded-circle p-2 mr-2 d-flex align-items-center justify-content-center" style="width: 34px; height: 34px; background: rgba(37, 99, 235, 0.14);">
+					<i class="icon-list3 text-primary"></i>
+				</span>
+				<h5 class="card-title font-weight-bold mb-0">Journal Enteries</h5>
+			</div>
+			<div class="header-elements">
+				<span class="badge badge-flat border-primary text-primary badge-pill font-weight-semibold px-3 py-1">
+					Total Entries: @(Model?.JournalEnteries?.Count ?? 0)
+				</span>
+			</div>
+		</div>
+
+		<div class="table-responsive">
+			<table class="table table-bordered je-table mb-0">
+				<thead>
+					<tr>
+						<th>Entry #</th>
+						<th>Date</th>
+						<th>Reference</th>
+						<th>Description</th>
+						<th>Module</th>
+						<th class="text-right">Total Debit</th>
+						<th class="text-right">Total Credit</th>
+					</tr>
+				</thead>
+				<tbody>
+					@if (Model?.JournalEnteries != null && Model.JournalEnteries.Any())
+					{
+						@foreach (var entry in Model.JournalEnteries.Where(x => x != null).OrderBy(x => x.EntryNumber))
+						{
+							<tr class="table-primary je-entry-row">
+								<td>
+									<span class="badge badge-primary badge-pill px-2 py-1 font-weight-semibold">
+										#@entry.EntryNumber
+									</span>
+								</td>
+								<td class="font-size-sm">
+									<i class="icon-calendar3 mr-1 text-muted"></i>@entry.EntryDate.ToShortDateString()
+								</td>
+								<td>
+									<span class="badge badge-light border text-dark font-weight-semibold px-2 py-1">
+										@(string.IsNullOrWhiteSpace(entry.ReferenceNumber) ? "-" : entry.ReferenceNumber)
+									</span>
+								</td>
+								<td>@(entry.Description ?? "-")</td>
+								<td>
+									<span class="badge badge-info badge-pill px-2 py-1">
+										@(string.IsNullOrWhiteSpace(entry.SourceModule) ? "-" : entry.SourceModule)
+									</span>
+								</td>
+								<td class="text-right je-debit-val">@(entry.TotalDebit?.ToString("N2") ?? "0.00")</td>
+								<td class="text-right je-credit-val">@(entry.TotalCredit?.ToString("N2") ?? "0.00")</td>
+							</tr>
+
+							@if (entry.JournalLines != null && entry.JournalLines.Any())
+							{
+								@foreach (var line in entry.JournalLines)
+								{
+									if (line != null)
+									{
+										<tr class="je-line-row">
+											<td class="text-muted font-size-xs">@(count++)</td>
+											<td colspan="2" class="je-account-cell">
+												<span class="font-weight-semibold text-dark">@line.AccountCode</span>
+												<span class="text-muted mx-1">-</span>
+												<span>@line.AccountName</span>
+											</td>
+											<td class="text-muted">@(line.Description ?? "-")</td>
+											<td></td>
+											<td class="text-right je-debit-val">@(line.Debit?.ToString("N2") ?? "0.00")</td>
+											<td class="text-right je-credit-val">@(line.Credit?.ToString("N2") ?? "0.00")</td>
+										</tr>
+									}
+								}
+							}
+						}
+					}B
+					else
+					{
+						<tr>
+							<td colspan="7" class="text-center text-muted py-4">No journal entries found.</td>
+						</tr>
+					}
+				</tbody>
+			</table>
+		</div>
+	</div>
+	<!-- /journal archive -->
 </div>
 <!-- /content area -->

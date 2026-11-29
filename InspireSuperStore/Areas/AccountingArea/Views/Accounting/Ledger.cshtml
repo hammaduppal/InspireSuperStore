@@ -1,118 +1,284 @@
 ﻿@using MainModels.DTOModels
 @model PagesViewModel
 @{
-    ViewData["Title"] = "Ledger";
-    Layout = "~/Views/Shared/_Layout.cshtml";
+	ViewData["Title"] = "Ledger";
+	Layout = "~/Views/Shared/_Layout.cshtml";
 }
-<div class="page-header page-header-light">
-	<div class="page-header-content header-elements-md-inline">
 
-		<div class="d-flex">
-			<div class="breadcrumb">
-				<a href="/" class="breadcrumb-item"><i class="icon-home2 mr-2"></i> Home</a>
-				<span class="breadcrumb-item active">Ledgers</span>
-			</div>
+<style>
+	.ldg-header-card {
+		background: linear-gradient(135deg, #ffffff 0%, #eff6ff 55%, #f0fdfa 100%);
+		border-radius: 14px;
+		box-shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.12);
+	}
 
-			<a href="#" class="header-elements-toggle text-default d-md-none"><i class="icon-more"></i></a>
-		</div>
-	</div>
+	.ldg-hero-icon {
+		width: 48px;
+		height: 48px;
+		border-radius: 14px;
+		background: linear-gradient(135deg, #2563eb 0%, #0d9488 100%);
+		color: #ffffff;
+		box-shadow: 0 8px 18px -4px rgba(37, 99, 235, 0.4);
+	}
 
+	.ldg-main-card {
+		border-radius: 16px;
+		border-top: 3px solid #2563eb !important;
+		box-shadow: 0 10px 28px -10px rgba(15, 23, 42, 0.14);
+		overflow: hidden;
+	}
 
-</div>
-<!-- Content area -->
-<div class="content">
+	.ldg-filter-bar {
+		background: #f8fafc;
+		border: 1px solid rgba(148, 163, 184, 0.22);
+		border-radius: 12px;
+		padding: 16px;
+		margin-bottom: 18px;
+	}
 
-	<!-- Invoice archive -->
-	<div class="card shadow-5">
-		<div class="card-header header-elements-inline">
-			<h5 class="card-title">Ledger</h5>
-			<div class="header-elements">
+	.ldg-search-btn {
+		background: linear-gradient(135deg, #2563eb 0%, #0d9488 100%);
+		border: none;
+		color: #ffffff !important;
+		transition: transform 0.18s ease, box-shadow 0.18s ease;
+	}
 
-				<div class="header-elements d-none">
-					<div class="d-flex justify-content-center">
-						
+		.ldg-search-btn:hover {
+			transform: translateY(-1px);
+			box-shadow: 0 8px 18px -4px rgba(37, 99, 235, 0.4) !important;
+		}
+
+	.ldg-table {
+		font-variant-numeric: tabular-nums;
+	}
+
+		.ldg-table thead th {
+			background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+			color: #f8fafc;
+			font-size: 11px;
+			font-weight: 700;
+			text-transform: uppercase;
+			letter-spacing: 0.5px;
+			border-color: rgba(148, 163, 184, 0.25) !important;
+			white-space: nowrap;
+			padding: 11px 14px;
+		}
+
+		.ldg-table tbody td {
+			vertical-align: middle !important;
+			padding: 10px 14px;
+			font-size: 0.92rem;
+			color: #334155;
+			border-color: rgba(148, 163, 184, 0.2) !important;
+		}
+
+		.ldg-table tbody tr:hover td {
+			background-color: #f8fafc !important;
+		}
+
+	.ldg-debit {
+		color: #0f766e;
+		font-weight: 600;
+	}
+
+	.ldg-credit {
+		color: #1d4ed8;
+		font-weight: 600;
+	}
+
+	.ldg-balance {
+		color: #0f172a;
+		font-weight: 700;
+	}
+</style>
+
+<!-- Page Header / Crumb Area -->
+<div class="page-header page-header-light border-0 mb-3">
+	<div class="page-header-content header-elements-md-inline py-3 ldg-header-card px-4 mx-3 mt-3">
+		<div class="d-flex align-items-center justify-content-between w-100 flex-wrap">
+			<div class="d-flex align-items-center">
+				<div class="mr-3 d-flex align-items-center justify-content-center ldg-hero-icon">
+					<i class="icon-book font-size-lg"></i>
+				</div>
+				<div>
+					<h4 class="font-weight-bold text-dark mb-1" style="letter-spacing: -0.4px;">Ledgers</h4>
+					<div class="breadcrumb bg-transparent p-0 mb-0 font-size-sm">
+						<a href="/" class="breadcrumb-item text-muted"><i class="icon-home2 mr-1"></i> Home</a>
+						<span class="breadcrumb-item active font-weight-semibold text-primary">Ledgers</span>
 					</div>
 				</div>
 			</div>
 		</div>
+	</div>
+</div>
 
-		<hr />
+<!-- Content area -->
+<div class="content pt-2">
+	<!-- Ledger card -->
+	<div class="card ldg-main-card border-0 theme-color">
+		<div class="card-header header-elements-inline py-3 border-bottom">
+			<div class="d-flex align-items-center">
+				<span class="rounded-circle p-2 mr-2 d-flex align-items-center justify-content-center" style="width: 34px; height: 34px; background: rgba(37, 99, 235, 0.14);">
+					<i class="icon-list3 text-primary"></i>
+				</span>
+				<h5 class="card-title font-weight-bold mb-0">Ledger</h5>
+			</div>
+			<div class="header-elements">
+				<span id="ldgCountBadge" class="badge badge-flat border-primary text-primary badge-pill font-weight-semibold px-3 py-1">
+					Entries: 0
+				</span>
+			</div>
+		</div>
 
-		<div class="container mt-4">
-			<h4>Ledger</h4>
-			<div class="row mb-3">
-				<div class="col-md-3">
-					<label>Account</label>
-					<select id="coaId" class="form-control">
-						<option value="">-- Select Account --</option>
-						@foreach (var item in Model.ChartofAccounts)
-						{
-							<option value="@item.CoaId">@item.AccountCode @item.AccountName </option>
-						}
-					</select>
-				</div>
-				<div class="col-md-3">
-					<label>From</label>
-					<input type="date" id="fromDate" class="form-control" />
-				</div>
-				<div class="col-md-3">
-					<label>To</label>
-					<input type="date" id="toDate" class="form-control" />
-				</div>
-				<div class="col-md-3">
-					<label>&nbsp;</label><br />
-					<button class="btn btn-primary w-100" id="btnSearch">Search</button>
+		<div class="card-body p-4">
+			<div class="ldg-filter-bar">
+				<div class="row align-items-end">
+					<div class="col-md-4 mb-2 mb-md-0">
+						<label for="coaId" class="font-weight-semibold mb-1 small text-muted">Account</label>
+						<select id="coaId" class="form-control">
+							<option value="">-- Select Account --</option>
+							@if (Model?.ChartofAccounts != null)
+							{
+								@foreach (var item in Model.ChartofAccounts)
+								{
+									if (item != null)
+									{
+										<option value="@item.CoaId">@item.AccountCode @item.AccountName</option>
+									}
+								}
+							}
+						</select>
+					</div>
+					<div class="col-sm-6 col-md-3 mb-2 mb-md-0">
+						<label for="fromDate" class="font-weight-semibold mb-1 small text-muted">From</label>
+						<input type="date" id="fromDate" class="form-control" />
+					</div>
+					<div class="col-sm-6 col-md-3 mb-2 mb-md-0">
+						<label for="toDate" class="font-weight-semibold mb-1 small text-muted">To</label>
+						<input type="date" id="toDate" class="form-control" />
+					</div>
+					<div class="col-md-2">
+						<button type="button" class="btn ldg-search-btn font-weight-semibold rounded-pill w-100 shadow-sm" id="btnSearch">
+							<i class="icon-search4 mr-1"></i> Search
+						</button>
+					</div>
 				</div>
 			</div>
 
-			<div id="ledgerTable"></div>
+			<div id="ledgerTable" class="table-responsive">
+				<div class="text-muted text-center py-4">Select an account and click <strong>Search</strong> to view ledger entries.</div>
+			</div>
 		</div>
-
 	</div>
-	<!-- /invoice archive -->
-
+	<!-- /Ledger card -->
 </div>
 <!-- /content area -->
+
 <script>
-	$('#btnSearch').click(function () {
-		let coaId = $('#coaId').val();
-		let from = $('#fromDate').val();
-		let to = $('#toDate').val();
+	function formatLedgerNumber(val) {
+		var num = parseFloat(val);
+		return isNaN(num) ? '0.00' : num.toFixed(2);
+	}
+
+	function escapeLedgerHtml(str) {
+		return String(str == null ? '' : str)
+			.replace(/&/g, '&amp;')
+			.replace(/</g, '&lt;')
+			.replace(/>/g, '&gt;')
+			.replace(/"/g, '&quot;')
+			.replace(/'/g, '&#39;');
+	}
+
+	function formatLedgerDate(dateVal) {
+		if (!dateVal) return '';
+		return String(dateVal).split('T')[0];
+	}
+
+	$('#btnSearch').click(function() {
+		var $btn = $(this);
+		var coaId = $('#coaId').val();
+		var from = $('#fromDate').val();
+		var to = $('#toDate').val();
 
 		if (!coaId) {
-			alert('Please select an account');
+			if (typeof Utility !== 'undefined' && Utility.infoMessage) {
+				Utility.infoMessage('Please select an account');
+			} else {
+				alert('Please select an account');
+			}
 			return;
 		}
+
+		$btn.prop('disabled', true).html('<i class="icon-spinner2 spinner mr-1"></i> Loading...');
+		$('#ledgerTable').html('<div class="text-center text-muted py-4"><i class="icon-spinner2 spinner mr-2"></i> Loading ledger...</div>');
 
 		$.ajax({
 			url: '/Accounting/GetLedger',
 			data: { coaId: coaId, from: from, to: to },
-			success: function (data) {
-				let html = `<table class="table table-bordered">
-					<thead>
-						<tr>
-							<th>Date</th>
-							<th>Description</th>
-							<th>Reference</th>
-							<th class="text-end">Debit</th>
-							<th class="text-end">Credit</th>
-							<th class="text-end">Balance</th>
-						</tr>
-					</thead><tbody>`;
+			success: function(data) {
+				var rows = Array.isArray(data) ? data : [];
+				$('#ldgCountBadge').text('Entries: ' + rows.length);
 
-				data.forEach(x => {
+				if (!rows.length) {
+					$('#ledgerTable').html('<div class="text-center text-muted py-4">No ledger transactions found for the selected criteria.</div>');
+					return;
+				}
+
+				var totalDebit = 0;
+				var totalCredit = 0;
+
+				var html = `<table class="table table-bordered table-striped table-hover ldg-table mb-0">
+						<thead>
+							<tr>
+								<th>Date</th>
+								<th>Description</th>
+								<th>Reference</th>
+								<th class="text-right">Debit</th>
+								<th class="text-right">Credit</th>
+								<th class="text-right">Balance</th>
+							</tr>
+						</thead><tbody>`;
+
+				rows.forEach(function(x) {
+					if (!x) return;
+					var dVal = parseFloat(x.Debit);
+					var cVal = parseFloat(x.Credit);
+					if (!isNaN(dVal)) totalDebit += dVal;
+					if (!isNaN(cVal)) totalCredit += cVal;
+
+					var refBadge = x.ReferenceNumber
+						? `<span class="badge badge-light border text-dark font-weight-semibold px-2 py-1">${escapeLedgerHtml(x.ReferenceNumber)}</span>`
+						: '';
+
 					html += `<tr>
-						<td>${x.EntryDate.split('T')[0]}</td>
-						<td>${x.Description || ''}</td>
-						<td>${x.ReferenceNumber || ''}</td>
-						<td class="text-end">${x.Debit.toFixed(2)}</td>
-						<td class="text-end">${x.Credit.toFixed(2)}</td>
-						<td class="text-end">${x.RunningBalance.toFixed(2)}</td>
-					</tr>`;
+							<td class="font-size-sm text-nowrap"><i class="icon-calendar3 mr-1 text-muted"></i>${escapeLedgerHtml(formatLedgerDate(x.EntryDate))}</td>
+							<td>${escapeLedgerHtml(x.Description || '')}</td>
+							<td>${refBadge}</td>
+							<td class="text-right ldg-debit">${formatLedgerNumber(x.Debit)}</td>
+							<td class="text-right ldg-credit">${formatLedgerNumber(x.Credit)}</td>
+							<td class="text-right ldg-balance">${formatLedgerNumber(x.RunningBalance)}</td>
+						</tr>`;
 				});
 
-				html += '</tbody></table>';
+				var lastRow = rows[rows.length - 1] || {};
+				html += `</tbody>
+						<tfoot>
+							<tr class="font-weight-bold bg-light">
+								<td colspan="3" class="text-right text-uppercase small text-muted">Totals / Closing Balance</td>
+								<td class="text-right ldg-debit">${formatLedgerNumber(totalDebit)}</td>
+								<td class="text-right ldg-credit">${formatLedgerNumber(totalCredit)}</td>
+								<td class="text-right ldg-balance">${formatLedgerNumber(lastRow.RunningBalance)}</td>
+							</tr>
+						</tfoot>
+					</table>`;
+
 				$('#ledgerTable').html(html);
+			},
+			error: function() {
+				$('#ledgerTable').html('<div class="text-danger py-4 font-weight-semibold"><i class="icon-warning22 mr-1"></i> Error loading ledger data.</div>');
+			},
+			complete: function() {
+				$btn.prop('disabled', false).html('<i class="icon-search4 mr-1"></i> Search');
 			}
 		});
 	});

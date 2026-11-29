@@ -4,165 +4,235 @@
 @using static MainModels.DTOModels.AppConstants
 @model PagesViewModel
 @{
-	ViewData["Title"] = "Requisition";
+	ViewData["Title"] = "Good Received Note";
 	Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<div class="page-header page-header-light">
-	<div class="page-header-content header-elements-md-inline">
+<style>
+	.grn-header-card {
+		background: linear-gradient(135deg, #ffffff 0%, #eff6ff 55%, #f0fdfa 100%);
+		border-radius: 14px;
+		box-shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.12);
+	}
 
-		<div class="d-flex">
-			<div class="breadcrumb">
-				<a href="/" class="breadcrumb-item"><i class="icon-home2 mr-2"></i> Home</a>
+	.grn-hero-icon {
+		width: 48px;
+		height: 48px;
+		border-radius: 14px;
+		background: linear-gradient(135deg, #0d9488 0%, #2563eb 100%);
+		color: #ffffff;
+		box-shadow: 0 8px 18px -4px rgba(13, 148, 136, 0.4);
+	}
 
-				<span class="breadcrumb-item active">Good Recieved Note</span>
-			</div>
+	.grn-main-card {
+		border-radius: 16px;
+		border-top: 3px solid #0d9488 !important;
+		box-shadow: 0 10px 28px -10px rgba(15, 23, 42, 0.14);
+		overflow: hidden;
+	}
 
-			<a href="#" class="header-elements-toggle text-default d-md-none"><i class="icon-more"></i></a>
-		</div>
-	</div>
+	.grn-table th {
+		font-size: 11px;
+		text-transform: uppercase;
+		letter-spacing: 0.4px;
+		white-space: nowrap;
+	}
 
+	.grn-table td {
+		vertical-align: middle !important;
+	}
+</style>
 
-</div>
-<!-- Content area -->
-<div class="content">
-
-	<!-- Invoice archive -->
-	<div class="card shadow-5">
-		<div class="card-header header-elements-inline">
-			<h5 class="card-title">GRN</h5>
-			<div class="header-elements">
-
-				<div class="header-elements d-none">
-					<div class="d-flex justify-content-center">
+<!-- Page Header / Crumb Area -->
+<div class="page-header page-header-light border-0 mb-3">
+	<div class="page-header-content header-elements-md-inline py-3 grn-header-card px-4 mx-3 mt-3">
+		<div class="d-flex align-items-center justify-content-between w-100 flex-wrap">
+			<div class="d-flex align-items-center">
+				<div class="mr-3 d-flex align-items-center justify-content-center grn-hero-icon">
+					<i class="icon-truck font-size-lg"></i>
+				</div>
+				<div>
+					<h4 class="font-weight-bold text-dark mb-1" style="letter-spacing: -0.4px;">Good Received Note</h4>
+					<div class="breadcrumb bg-transparent p-0 mb-0 font-size-sm">
+						<a href="/" class="breadcrumb-item text-muted"><i class="icon-home2 mr-1"></i> Home</a>
+						<span class="breadcrumb-item active font-weight-semibold text-primary">Good Received Note</span>
 					</div>
 				</div>
 			</div>
+
+			<div class="header-elements mt-2 mt-md-0">
+				<span class="badge badge-flat border-teal text-teal badge-pill font-weight-semibold px-3 py-1">
+					Total: @(Model?.PurchaseMasters?.Count ?? 0)
+				</span>
+			</div>
+		</div>
+	</div>
+</div>
+
+<!-- Content area -->
+<div class="content pt-2">
+
+	<!-- Invoice archive -->
+	<div class="card grn-main-card border-0 theme-color">
+		<div class="card-header header-elements-inline py-3 border-bottom">
+			<div class="d-flex align-items-center">
+				<span class="rounded-circle p-2 mr-2 d-flex align-items-center justify-content-center" style="width: 34px; height: 34px; background: rgba(13, 148, 136, 0.14);">
+					<i class="icon-list3 text-teal"></i>
+				</span>
+				<h5 class="card-title font-weight-bold mb-0">GRN</h5>
+			</div>
 		</div>
 
-		<table class="table table-lg invoice-archive">
-			<thead>
-				<tr>
-					<th>#</th>
-					<th>Issued to</th>
-					<th>Status</th>
-					<th>Issue date</th>
-					<th>Total	</th>
-					<th>Discount</th>
-					<th>Invoice Total</th>
-
-					<th class="text-center">Actions</th>
-				</tr>
-			</thead>
-			<tbody>
-
-				@foreach (var item in Model.PurchaseMasters)
-				{
-					var selectedStatus = item?.Status ?? (int)PurchaseStatus.Draft;
+		<div class="table-responsive">
+			<table class="table table-lg table-striped table-hover invoice-archive grn-table mb-0">
+				<thead>
 					<tr>
-						<td>@item?.PurchaseNumber</td>
-						<td>
-							<h6 class="mb-0">
-								@item?.SupplierBusinessName
-							</h6>
-						</td>
-						<td>
-							<select data-pmId="@item.PurchaseMasterId" name="status" class="form-control form-control-select2 status" data-placeholder="Select status" disabled>
-								@foreach (PurchaseStatus status in Enum.GetValues(typeof(PurchaseStatus)))
-								{
-									<option value="@((int)status)" @(selectedStatus == (int)status ? "selected" : "")>
-										@status
-									</option>
-								}
-							</select>
-
-						</td>
-						<td>
-							@TimeHelper.GetFormattedTimeSpan(DateTime.Parse(item?.CreatedOn.ToString()))
-						</td>
-						<td>
-							<h6 class="mb-0 font-weight-bold">@item?.TotalAmount </h6>
-						</td>
-						<td>
-							<h6 class="mb-0 font-weight-bold">@item?.DiscountAmount </h6>
-						</td>
-						<td>
-							<h6 class="mb-0 font-weight-bold">@item?.GrandTotal </h6>
-						</td>
-						<td class="text-center">
-							<div class="list-icons list-icons-extended">
-								@if (item.Status==4)
-								{
-									<a class="list-icons-item"><i class="icon-file-plus"></i></a>
-								}else
-								{
-									<a href="/Purchase/EditGoodRecievedNote?Id=@item?.PurchaseMasterId" class="list-icons-item"><i class="icon-file-plus"></i></a>
-								}
-								
-
-							</div>
-						</td>
+						<th>#</th>
+						<th>Issued to</th>
+						<th>Status</th>
+						<th>Issue date</th>
+						<th class="text-right">Total</th>
+						<th class="text-right">Discount</th>
+						<th class="text-right">Invoice Total</th>
+						<th class="text-center">Actions</th>
 					</tr>
+				</thead>
+				<tbody>
+					@if (Model?.PurchaseMasters != null && Model.PurchaseMasters.Any())
+					{
+						@foreach (var item in Model.PurchaseMasters)
+						{
+							if (item != null)
+							{
+								var selectedStatus = item.Status ?? (int)PurchaseStatus.Draft;
+								var badgeClass = "badge-info";
 
-				}
-			</tbody>
-		</table>
+								if (item.Status == (int)PurchaseStatus.Completed)
+								{
+									badgeClass = "badge-secondary";
+								}
+								else if (item.Status == (int)PurchaseStatus.Rejected)
+								{
+									badgeClass = "badge-danger";
+								}
+								else if (item.Status == (int)PurchaseStatus.Approved)
+								{
+									badgeClass = "badge-success";
+								}
+
+								DateTime parsedDate;
+								var formattedDate = (item.CreatedOn != null && DateTime.TryParse(item.CreatedOn.ToString(), out parsedDate))
+									? TimeHelper.GetFormattedTimeSpan(parsedDate)
+									: "-";
+
+								<tr>
+									<td class="font-weight-bold">@(item.PurchaseNumber ?? "-")</td>
+									<td>
+										<h6 class="mb-0 font-weight-semibold">@(item.SupplierBusinessName ?? "-")</h6>
+									</td>
+									<td style="min-width: 175px;">
+										<div class="d-flex align-items-center">
+											<span class="badge @badgeClass badge-pill mr-2 px-2 py-1">@((PurchaseStatus)selectedStatus)</span>
+											<select data-pmId="@item.PurchaseMasterId" name="status" class="form-control form-control-sm form-control-select2 status" data-placeholder="Select status" disabled>
+												@foreach (PurchaseStatus status in Enum.GetValues(typeof(PurchaseStatus)))
+												{
+													<option value="@((int)status)" selected="@(selectedStatus == (int)status)">
+														@status
+													</option>
+												}
+											</select>
+										</div>
+									</td>
+									<td class="font-size-sm">@formattedDate</td>
+									<td class="text-right">
+										<h6 class="mb-0 font-weight-bold">@(item.TotalAmount?.ToString("0.00") ?? "0.00")</h6>
+									</td>
+									<td class="text-right">
+										<h6 class="mb-0 font-weight-bold text-danger">@(item.DiscountAmount?.ToString("0.00") ?? "0.00")</h6>
+									</td>
+									<td class="text-right">
+										<h6 class="mb-0 font-weight-bold text-primary">@(item.GrandTotal?.ToString("0.00") ?? "0.00")</h6>
+									</td>
+									<td class="text-center">
+										<div class="list-icons list-icons-extended">
+											@if (item.Status == 4)
+											{
+												<span class="list-icons-item text-muted" style="opacity: 0.45; cursor: not-allowed;" title="Action Disabled">
+													<i class="icon-file-plus"></i>
+												</span>
+											}
+											else
+											{
+												<a href="/Purchase/EditGoodRecievedNote?Id=@item.PurchaseMasterId" class="list-icons-item text-primary-600" title="Edit Good Received Note">
+													<i class="icon-file-plus"></i>
+												</a>
+											}
+										</div>
+									</td>
+								</tr>
+							}
+						}
+					}
+				</tbody>
+			</table>
+		</div>
 	</div>
 	<!-- /invoice archive -->
 
 </div>
 <!-- /content area -->
+
 <script>
-	$(document).ready(function(){
-		$(document).on('change','.status',async function(e){
-		debugger
-		var id = parseFloat($(this).val());
-		var pmId=$(this).attr('data-pmId');
-				$('#purchaseType').removeAttr('disabled');
-				if(id==2){
-						Utility.confirmBootBox('DO you want to Procced as Purchase Order').then(async function(bootResult){
-								if (bootResult) {
-										const changeTypeResult =  await Utility.RequestDataAjax({
-											data:{
-													PurchaseType:3,
-													Status:1,
-												PurchaseMasterId:pmId},
-												url:'/Purchase/POChangeType'
-										});
-										if(changeTypeResult.statusCode==='200'){
-											Utility.successMessage(changeTypeResult.Message);
-											window.location.href='/Purchase/PurchaseOrder';
-										}
-										else{
-											Utility.failMessage(changeTypeResult.Message);
-										}
-								} else {
-								}
+	$(document).ready(function () {
+		$(document).on('change', '.status', async function (e) {
+			var rawId = $(this).val();
+			var id = parseFloat(rawId);
+			var pmId = $(this).attr('data-pmId');
 
+			if (!pmId || !Number.isFinite(id)) return;
+
+			$('#purchaseType').removeAttr('disabled');
+
+			if (id === 2) {
+				Utility.confirmBootBox('DO you want to Procced as Purchase Order').then(async function (bootResult) {
+					if (bootResult) {
+						const changeTypeResult = await Utility.RequestDataAjax({
+							data: {
+								PurchaseType: 3,
+								Status: 1,
+								PurchaseMasterId: pmId
+							},
+							url: '/Purchase/POChangeType'
 						});
-				}
-						else if(id==3){
-										const changePostatus =  await Utility.RequestDataAjax({
-											data:{
-											PurchaseType:1,
-											PurchaseMasterId:pmId},
-											url:'/Purchase/POChangeType'
-										});
-										if(changePostatus.statusCode==='200')
-										{
-											Utility.successMessage(changePostatus.Message);
-											window.location.href='/Purchase/PurchaseOrder';
-										}
-										else{
-
-										}
+						if (changeTypeResult && changeTypeResult.statusCode === '200') {
+							Utility.successMessage(changeTypeResult.Message);
+							window.location.href = '/Purchase/PurchaseOrder';
+						} else if (changeTypeResult) {
+							Utility.failMessage(changeTypeResult.Message);
 						}
-				await Utility.RequestDataAjax({
-					data:{
-						Status:id,
-						PurchaseMasterId:pmId},
-					url:'/Purchase/POChangeStatus'
+					}
 				});
-	});
+			} else if (id === 3) {
+				const changePostatus = await Utility.RequestDataAjax({
+					data: {
+						PurchaseType: 1,
+						PurchaseMasterId: pmId
+					},
+					url: '/Purchase/POChangeType'
+				});
+				if (changePostatus && changePostatus.statusCode === '200') {
+					Utility.successMessage(changePostatus.Message);
+					window.location.href = '/Purchase/PurchaseOrder';
+				}
+			}
+
+			await Utility.RequestDataAjax({
+				data: {
+					Status: id,
+					PurchaseMasterId: pmId
+				},
+				url: '/Purchase/POChangeStatus'
+			});
+		});
 	});
 </script>

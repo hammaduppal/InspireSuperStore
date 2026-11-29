@@ -6,132 +6,239 @@
 	Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<div class="page-header page-header-light">
-	<div class="row mt-1 pt-1">
-		<!-- Barcode Input -->
-		<div class="col-md-3">
-			<div class="input-group">
-				<div class="input-group-prepend">
-					<span class="input-group-text"><i class="icon-barcode2"></i></span>
+<style>
+	.sa-top-bar {
+		border-radius: 14px;
+		border-top: 3px solid #2563eb !important;
+		box-shadow: 0 8px 22px -8px rgba(15, 23, 42, 0.14);
+		padding: 12px 16px;
+		margin-bottom: 14px;
+	}
+
+	.sa-clock-pill {
+		background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+		color: #ffffff;
+		border-radius: 12px;
+		padding: 7px 14px;
+		box-shadow: 0 6px 16px -6px rgba(15, 23, 42, 0.35);
+		display: inline-flex;
+		align-items: center;
+		gap: 10px;
+	}
+
+	.sa-clock-time {
+		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+		font-size: 16px;
+		font-weight: 700;
+		letter-spacing: 0.6px;
+		color: #38bdf8;
+		line-height: 1.1;
+	}
+
+	.sa-clock-date {
+		font-size: 11px;
+		font-weight: 600;
+		color: #cbd5e1;
+		line-height: 1.2;
+	}
+
+	.sa-card {
+		border-radius: 14px;
+		box-shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.14);
+		overflow: hidden;
+	}
+
+	.sa-card-accent-top {
+		border-top: 3px solid #0d9488 !important;
+	}
+
+	.sa-card-accent-table {
+		border-top: 3px solid #2563eb !important;
+	}
+
+	.sa-card-accent-summary {
+		border-top: 3px solid #4f46e5 !important;
+	}
+
+	#purchaseRequisitionTable th {
+		font-size: 11px;
+		text-transform: uppercase;
+		letter-spacing: 0.4px;
+		white-space: nowrap;
+	}
+
+	#purchaseRequisitionTable td {
+		vertical-align: middle !important;
+		font-size: 12.5px;
+	}
+
+	.sa-submit-btn {
+		background: linear-gradient(135deg, #2563eb 0%, #0d9488 100%);
+		border: none;
+		color: #ffffff !important;
+		transition: transform 0.18s ease, box-shadow 0.18s ease;
+	}
+
+	.sa-submit-btn:hover {
+		transform: translateY(-1px);
+		box-shadow: 0 8px 18px -4px rgba(37, 99, 235, 0.4) !important;
+	}
+</style>
+
+<!-- Top Operational Bar: Barcode, Product Search & Live Clock -->
+<div class="page-header page-header-light border-0 mb-2">
+	<div class="card sa-top-bar border-0 theme-color mb-0">
+		<div class="row align-items-center">
+			<!-- Barcode Input -->
+			<div class="col-md-4 mb-2 mb-md-0">
+				<div class="input-group">
+					<div class="input-group-prepend">
+						<span class="input-group-text bg-primary text-white border-primary"><i class="icon-barcode2"></i></span>
+					</div>
+					<input type="text" id="barCode" name="barCode" class="form-control border-primary font-weight-semibold" autocomplete="off" placeholder="Search BarCode..." />
 				</div>
-				<input type="text" id="barCode" name="barCode" class="form-control" autocomplete="off" placeholder="Search BarCode........." />
 			</div>
-		</div>
-		<!-- Manual Search Input -->
-		<div class="col-md-3">
-			<div class="input-group">
-				<div class="input-group-prepend">
-					<span class="input-group-text"><i class="icon-search4"></i></span>
-				</div>
-				<div class="form-group-feedback form-group-feedback-right">
-					<select id="productSearch" style="width: 100%" class="form-control"></select>
+
+			<!-- Manual Search Input -->
+			<div class="col-md-4 mb-2 mb-md-0">
+				<div class="input-group">
+					<div class="input-group-prepend">
+						<span class="input-group-text bg-light"><i class="icon-search4 text-muted"></i></span>
+					</div>
+					<div class="flex-grow-1">
+						<select id="productSearch" style="width: 100%" class="form-control"></select>
+					</div>
 				</div>
 			</div>
-		</div>
-		<div class="col-md-1">
-			<div id="clock" style="font-size: 24px; font-weight: bold;"></div>
-		</div>
-		<div class="col-md-2">
-			<div id="date" style="font-size: 18px; color: gray;"></div>
+
+			<!-- Live Clock & Date -->
+			<div class="col-md-4 d-flex justify-content-md-end justify-content-start">
+				<div class="sa-clock-pill">
+					<i class="icon-watch2 text-info font-size-lg"></i>
+					<div>
+						<div id="clock" class="sa-clock-time"></div>
+						<div id="date" class="sa-clock-date"></div>
+					</div>
+				</div>
+			</div>
 		</div>
 	</div>
 </div>
 
 <!-- Content area -->
-<div class="content">
+<div class="content pt-2">
 	<form id="formVariant" name="formVariant" style="display:block" action="#">
-		<div class="card">
-			<div class="row p-2">
-				<div class="col-lg-3">
-					<div class="form-group">
-						<label>Company:</label>
-						<select id="company" data-placeholder="Enter 'Company'" class="form-control select-minimum" data-fouc required>
-							<option value="@AppDataUtility.SessionUser.Person.Branch.Organization.OrganizationId">
-								@AppDataUtility.SessionUser.Person.Branch.Organization.OrganizationName
-							</option>
-							<optgroup label="Company"></optgroup>
-						</select>
-					</div>
+		<!-- Stock Adjustment Header Fields -->
+		<div class="card sa-card sa-card-accent-top border-0 theme-color mb-3">
+			<div class="card-header header-elements-inline py-2 px-3 border-bottom">
+				<div class="d-flex align-items-center">
+					<span class="rounded-circle p-1 mr-2 d-flex align-items-center justify-content-center" style="width: 28px; height: 28px; background: rgba(13, 148, 136, 0.15);">
+						<i class="icon-boxes text-teal"></i>
+					</span>
+					<h6 class="card-title font-weight-bold mb-0">Stock Adjustment Details</h6>
 				</div>
-				<div class="col-lg-3">
-					<div class="form-group">
-						<label>Branch:</label>
-						<select id="branch" data-placeholder="Enter 'Branch'" class="form-control select-minimum" data-fouc required>
-							<option value="@AppDataUtility.SessionUser.Person.Branch.BranchId">@AppDataUtility.SessionUser.Person.Branch.BranchName</option>
-							<optgroup label="Branch"></optgroup>
-						</select>
+			</div>
+
+			<div class="card-body p-3">
+				<div class="row">
+					<div class="col-lg-4 col-md-6">
+						<div class="form-group mb-lg-0">
+							<label class="font-weight-semibold text-uppercase font-size-xs">Company:</label>
+							<select id="company" data-placeholder="Enter 'Company'" class="form-control select-minimum" data-fouc required>
+								<option value="@AppDataUtility.SessionUser.Person.Branch.Organization.OrganizationId">
+									@AppDataUtility.SessionUser.Person.Branch.Organization.OrganizationName
+								</option>
+								<optgroup label="Company"></optgroup>
+							</select>
+						</div>
 					</div>
-				</div>
-				<div class="col-lg-3">
-					<div class="form-group">
-						<label>Purchase Type (Adjustment Type):</label>
-						<select id="purchaseTypeId" data-placeholder="Select PurchaseType'" class="form-control required">
-							@foreach (var item in Model.PurchaseTypes)
-							{
-								<option value="@item.PurchaseTypeId"> @item.Name</option>
-							}
-						</select>
+					<div class="col-lg-4 col-md-6">
+						<div class="form-group mb-lg-0">
+							<label class="font-weight-semibold text-uppercase font-size-xs">Branch:</label>
+							<select id="branch" data-placeholder="Enter 'Branch'" class="form-control select-minimum" data-fouc required>
+								<option value="@AppDataUtility.SessionUser.Person.Branch.BranchId">
+									@AppDataUtility.SessionUser.Person.Branch.BranchName
+								</option>
+								<optgroup label="Branch"></optgroup>
+							</select>
+						</div>
+					</div>
+					<div class="col-lg-4 col-md-6">
+						<div class="form-group mb-0">
+							<label class="font-weight-semibold text-uppercase font-size-xs">Purchase Type (Adjustment Type):</label>
+							<select id="purchaseTypeId" data-placeholder="Select PurchaseType'" class="form-control required">
+								@if (Model != null && Model.PurchaseTypes != null)
+								{
+									@foreach (var item in Model.PurchaseTypes)
+									{
+										if (item != null)
+										{
+											<option value="@item.PurchaseTypeId">@item.Name</option>
+										}
+									}
+								}
+							</select>
+						</div>
 					</div>
 				</div>
 			</div>
 		</div>
 
-		<div id="invoiceRowSection" class="card shadow-5">
-			<table id="purchaseRequisitionTable" class="table table-bordered table-responsive p-2">
-				<thead>
-					<tr>
-						<th>BarCode</th>
-						<th>Name</th>
-						<th>Color</th>
-						<th>Size</th>
-						<th>Material</th>
-						<th>Qty</th>
-						<th>Unit Price</th>
-						<th>Total Price</th>
-						<th>Manage</th>
-					</tr>
-				</thead>
-				<tbody>
-				</tbody>
-			</table>
+		<!-- Stock Adjustment Items Table -->
+		<div id="invoiceRowSection" class="card sa-card sa-card-accent-table border-0 theme-color mb-3">
+			<div class="table-responsive">
+				<table id="purchaseRequisitionTable" class="table table-bordered table-striped table-hover mb-0">
+					<thead>
+						<tr>
+							<th>BarCode</th>
+							<th>Name</th>
+							<th>Color</th>
+							<th>Size</th>
+							<th>Material</th>
+							<th class="text-center">Qty</th>
+							<th class="text-right">Unit Price</th>
+							<th class="text-right">Total Price</th>
+							<th class="text-center">Manage</th>
+						</tr>
+					</thead>
+					<tbody>
+					</tbody>
+				</table>
+			</div>
 		</div>
 
-		<div>
-			<div class="row">
-				<div class="col-lg-8"></div>
-				<div class="col-lg-4">
-					<div class="card shadow-5 p-2">
-						<div class="row">
-							<div class="col-lg-3"><label><br />Total:</label></div>
-							<div class="col-lg-8">
-								<div class="form-group">
-									<input id="invoiceTotal" type="text" placeholder="Total" class="form-control" readonly />
-								</div>
+		<!-- Totals & Submit -->
+		<div class="row">
+			<div class="col-lg-8"></div>
+			<div class="col-lg-4">
+				<div class="card sa-card sa-card-accent-summary border-0 theme-color mb-0">
+					<div class="card-body p-3">
+						<div class="form-group row mb-2 align-items-center">
+							<label class="col-sm-4 col-form-label font-weight-semibold text-uppercase font-size-xs mb-0">Total:</label>
+							<div class="col-sm-8">
+								<input id="invoiceTotal" type="text" placeholder="Total" class="form-control font-weight-semibold" readonly />
 							</div>
-							<div class="col-lg-1"></div>
-						</div>
-						<div class="row">
-							<div class="col-lg-3"><label><br /> Discount:</label></div>
-							<div class="col-lg-8">
-								<div class="form-group">
-									<input id="discount" value="0" type="text" placeholder="Discount" class="form-control" />
-								</div>
-							</div>
-							<div class="col-lg-1"></div>
-						</div>
-						<div class="row">
-							<div class="col-lg-3"><label><br /> Grand Total:</label></div>
-							<div class="col-lg-8">
-								<div class="form-group">
-									<input id="grandTotal" type="text" placeholder="Grand Total" class="form-control" readonly />
-								</div>
-							</div>
-							<div class="col-lg-1"></div>
 						</div>
 
-						<div class="card-footer d-flex justify-content-between align-items-center bg-white">
-							<button id="requisitionsubmitBtn" type="submit" class="btn bg-blue">Submit form <i class="icon-paperplane ml-2"></i></button>
+						<div class="form-group row mb-2 align-items-center">
+							<label class="col-sm-4 col-form-label font-weight-semibold text-uppercase font-size-xs text-danger mb-0">Discount:</label>
+							<div class="col-sm-8">
+								<input id="discount" value="0" type="text" placeholder="Discount" class="form-control font-weight-semibold" />
+							</div>
 						</div>
+
+						<div class="form-group row mb-0 align-items-center">
+							<label class="col-sm-4 col-form-label font-weight-semibold text-uppercase font-size-xs text-primary mb-0">Grand Total:</label>
+							<div class="col-sm-8">
+								<input id="grandTotal" type="text" placeholder="Grand Total" class="form-control font-weight-bold text-primary" readonly />
+							</div>
+						</div>
+					</div>
+
+					<div class="card-footer d-flex justify-content-end align-items-center py-2 px-3 border-top">
+						<button id="requisitionsubmitBtn" type="submit" class="btn sa-submit-btn font-weight-semibold rounded-pill px-4 shadow-sm">
+							Submit form <i class="icon-paperplane ml-2"></i>
+						</button>
 					</div>
 				</div>
 			</div>
@@ -141,10 +248,10 @@
 <!-- /content area -->
 
 <script>
-	$(document).ready(function() {
+	$(document).ready(function () {
 		$('#barCode').focus();
 
-		$(document).on('keydown', '#barCode', async function(e) {
+		$(document).on('keydown', '#barCode', async function (e) {
 			if (e.key === 'Enter') {
 				e.preventDefault();
 				var barCode = $(this).val();
@@ -166,7 +273,7 @@
 		});
 
 		// Recalculate when quantity or unit price changes
-		$(document).on('input', '.lineqty, .lineprice', function() {
+		$(document).on('input', '.lineqty, .lineprice', function () {
 			let row = $(this).closest('tr');
 			let qty = parseFloat(row.find('.lineqty').val()) || 0;
 			let unitPrice = parseFloat(row.find('.lineprice').val()) || 0;
@@ -177,16 +284,18 @@
 			setTotalPrice();
 		});
 
-		$(document).on('input', '#discount', function() {
+		$(document).on('input', '#discount', function () {
 			setTotalPrice();
 		});
 
 		function scrollInvoiceTableToBottom() {
 			let container = $('#invoiceRowSection');
-			container.scrollTop(container[0].scrollHeight);
+			if (container.length > 0 && container[0]) {
+				container.scrollTop(container[0].scrollHeight);
+			}
 		}
 
-		$(document).on('click', '.removeRow', function(e) {
+		$(document).on('click', '.removeRow', function (e) {
 			e.preventDefault();
 			$(this).closest('tr').remove();
 			setTotalPrice();
@@ -200,12 +309,13 @@
 				type: 'POST',
 				dataType: 'json',
 				delay: 300,
-				data: function(params) {
+				data: function (params) {
 					return { SearchParams: params.term };
 				},
-				processResults: function(data) {
+				processResults: function (data) {
+					if (!Array.isArray(data)) return { results: [] };
 					return {
-						results: data.map(function(item) {
+						results: data.map(function (item) {
 							return {
 								id: item.BarCode,
 								text: `${item.ProductName} - ${item.SizeName || ''} ${item.ColorName || ''} ${item.MaterialName || ''}`,
@@ -219,11 +329,13 @@
 			templateResult: formatProductResult,
 			templateSelection: formatProductSelection
 		})
-			.on('select2:select', function(e) {
-				const data = e.params.data;
+		.on('select2:select', function (e) {
+			const data = e.params.data;
+			if (data && data.fullData) {
 				appendProductToTable(data.fullData);
-				$(this).val(null).trigger('change');
-			});
+			}
+			$(this).val(null).trigger('change');
+		});
 
 		function formatProductSelection(data) {
 			return data.text;
@@ -232,19 +344,19 @@
 		function formatProductResult(data) {
 			if (data.loading) return data.text;
 			return $(`<div>
-						<strong>${data.text}</strong><br/>
-						<small>Price: ${data.fullData?.Cost || data.fullData?.RetailPrice || 'N/A'}</small>
-					</div>`);
+				<strong>${data.text}</strong><br/>
+				<small>Price: ${data.fullData?.Cost || data.fullData?.RetailPrice || 'N/A'}</small>
+			</div>`);
 		}
 
 		function appendProductToTable(result) {
 			if (!result) return;
 
 			let isDuplicate = false;
-			let incomingBarcode = String(result.BarCode);
+			let incomingBarcode = String(result.BarCode ?? '');
 
-			$('#purchaseRequisitionTable tbody tr').each(function() {
-				const barcode = String($(this).find('.barCode').data('barcode'));
+			$('#purchaseRequisitionTable tbody tr').each(function () {
+				const barcode = String($(this).find('.barCode').data('barcode') ?? '');
 				if (barcode === incomingBarcode) {
 					isDuplicate = true;
 
@@ -271,30 +383,30 @@
 		function appendRow(result, incomingBarcode) {
 			let defaultCost = parseFloat(result.Cost) || 0;
 			let row = `
-					<tr>
-						<td class='barCode' data-productId="${result.ProductId}" data-barcode="${incomingBarcode}" data-variantId="${result.VariantId}">
-							${result.BarCode}
-						</td>
-						<td>${result.ProductName}</td>
-						<td>${result.ColorName || ''}</td>
-						<td>${result.SizeName || ''}</td>
-						<td>${result.MaterialName || ''}</td>
-						<td><input class='lineqty form-control form-control-sm' type='number' min='1' step='1' value='1' style='max-width:70px;'/></td>
-						<td><input class='lineprice form-control form-control-sm' type='number' step='0.01' value='${defaultCost.toFixed(2)}' style='max-width:90px;'/></td>
-						<td class='lineTotal text-center font-weight-bold'>${defaultCost.toFixed(2)}</td>
-						<td>
-							<div class="list-icons text-center">
-								<a href="#" class="list-icons-item text-danger-600 removeRow"><i class="icon-trash"></i></a>
-							</div>
-						</td>
-					</tr>
-				`;
+				<tr>
+					<td class='barCode font-weight-semibold' data-productId="${result.ProductId}" data-barcode="${incomingBarcode}" data-variantId="${result.VariantId}">
+						${result.BarCode ?? ''}
+					</td>
+					<td class="font-weight-semibold">${result.ProductName ?? ''}</td>
+					<td>${result.ColorName || ''}</td>
+					<td>${result.SizeName || ''}</td>
+					<td>${result.MaterialName || ''}</td>
+					<td class="text-center"><input class='lineqty form-control form-control-sm text-center mx-auto' type='number' min='1' step='1' value='1' style='max-width:70px;'/></td>
+					<td class="text-right"><input class='lineprice form-control form-control-sm text-right ml-auto' type='number' step='0.01' value='${defaultCost.toFixed(2)}' style='max-width:95px;'/></td>
+					<td class='lineTotal text-right font-weight-bold'>${defaultCost.toFixed(2)}</td>
+					<td class="text-center">
+						<div class="list-icons">
+							<a href="#" class="list-icons-item text-danger-600 removeRow" title="Remove Item"><i class="icon-trash"></i></a>
+						</div>
+					</td>
+				</tr>
+			`;
 			$('#purchaseRequisitionTable tbody').append(row);
 		}
 
 		function setTotalPrice() {
 			let invoiceTotal = 0;
-			$('.lineTotal').each(function() {
+			$('.lineTotal').each(function () {
 				const val = parseFloat($(this).text()) || 0;
 				invoiceTotal += val;
 			});
@@ -308,11 +420,11 @@
 			$('#grandTotal').val(subTotal.toFixed(2));
 		}
 
-		$('#formVariant').submit(async function(e) {
+		$('#formVariant').submit(async function (e) {
 			e.preventDefault();
 
 			const items = [];
-			$('#purchaseRequisitionTable tbody tr').each(function() {
+			$('#purchaseRequisitionTable tbody tr').each(function () {
 				const row = $(this);
 				const barCode = row.find('.barCode').data('barcode');
 				const productId = row.find('.barCode').data('productid');
@@ -357,6 +469,7 @@
 				Utility.successMessage('Stock Adjustment Saved Successfully');
 				$('#formVariant')[0].reset();
 				$('#purchaseRequisitionTable tbody').empty();
+				setTotalPrice();
 			} else {
 				Utility.infoMessage(result?.message || 'Error saving record');
 			}
@@ -370,10 +483,13 @@
 		const hours = String(now.getHours()).padStart(2, '0');
 		const minutes = String(now.getMinutes()).padStart(2, '0');
 		const seconds = String(now.getSeconds()).padStart(2, '0');
-		document.getElementById('clock').textContent = `${hours}:${minutes}:${seconds}`;
+		const clockEl = document.getElementById('clock');
+		const dateEl = document.getElementById('date');
+
+		if (clockEl) clockEl.textContent = `${hours}:${minutes}:${seconds}`;
 
 		const options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' };
-		document.getElementById('date').textContent = now.toLocaleDateString(undefined, options);
+		if (dateEl) dateEl.textContent = now.toLocaleDateString(undefined, options);
 	}
 	updateDateTime();
 	setInterval(updateDateTime, 1000);
