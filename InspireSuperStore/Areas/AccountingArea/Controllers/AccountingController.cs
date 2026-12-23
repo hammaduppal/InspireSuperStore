@@ -47,7 +47,7 @@ namespace InspireSuperStore.Areas.AccountingArea.Controllers
         }
         public async Task<IActionResult> ReceivablesCustomers(Guid CustomerId)
         {
-            vm.AccountReceiables = await _accountreceivable.ReceivablebyCustomer(CustomerId);
+            vm.AccountReceiables = await _accountreceivable. ReceivablebyCustomer(CustomerId);
             return View(vm);
         }
 

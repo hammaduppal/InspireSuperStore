@@ -12,7 +12,9 @@
 	<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 	@await Html.PartialAsync("~/Views/Shared/_PartialHead.cshtml")
 </head>
+
 <body class="navbar-top @PagesViewModel.ThemeSettings?.ToggleSideBar">
+
 	<partial name="/Views/Shared/_BsModal.cshtml" />
 
 	<div class="navbar navbar-expand-md navbar-dark  navbar-static theme-color fixed-top">
@@ -274,4 +276,5 @@
 
 
 </body>
+
 </html>

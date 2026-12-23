@@ -32,6 +32,7 @@ namespace InspireSuperStore.Areas.AdminArea.Controllers
 
 
         }
+       
         public async Task<IActionResult> LicenseActivation(Guid? branchId = null)
         {
             Guid? resolvedBranchId = branchId ?? TempData.Peek("LicenseBranchId") as Guid?;
@@ -51,12 +52,11 @@ namespace InspireSuperStore.Areas.AdminArea.Controllers
 
             return View();
         }
+        
         public async Task<IActionResult> GenerateKeyView()
         {
             return View();
         }
-
-       
 
         [HttpPost]
         [ValidateAntiForgeryToken]

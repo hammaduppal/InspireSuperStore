@@ -120,27 +120,11 @@ namespace MarketBal.Repository.InvoiceRP
                 {
                     var commonParams = CommonParamHelper.GetCommonParams(_sessionService);
 
-                    // Generate Invoice Number
-                    //var lastInvoice = await _onedb.InvoiceMasters
-                    //    .OrderByDescending(i => i.CreatedDate)
-                    //    .FirstOrDefaultAsync();
-
-                    //var invoicePrefix = _sessionService.SystemPreferences.InvoicePrefix;
-                    //string newInvoiceNo = $"{invoicePrefix}-001";
-
-                    //if (lastInvoice != null && !string.IsNullOrEmpty(lastInvoice.InvoiceNo))
-                    //{
-                    //    var lastNo = lastInvoice.InvoiceNo.Split('-')[1];
-                    //    if (int.TryParse(lastNo, out int number))
-                    //    {
-                    //        newInvoiceNo = $"{invoicePrefix}-{(number + 1).ToString("D3")}";
-                    //    }
-                    //}
+                  
                     var basePrefix = _sessionService.SystemPreferences.InvoicePrefix; // e.g., "INV"
                     var standardPrefix = $"{basePrefix}-";
                     var returnPrefix = $"{basePrefix}-RET-";
 
-                    // Fetch the most recent standard invoice (exclude return invoices)
                     var lastStandardInvoice = await _onedb.InvoiceMasters
                         .Where(i => i.InvoiceNo != null
                                  && i.InvoiceNo.StartsWith(standardPrefix)
