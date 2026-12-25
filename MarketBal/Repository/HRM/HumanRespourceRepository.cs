@@ -40,9 +40,16 @@ namespace MarketBal.Repository.HRM
             return await _onedb.Customers.Include(x=>x.Person).FirstOrDefaultAsync(x => x.CustomerId == CustomerId && x.IsDeleted == false && x.IsActive==true);
         }
 
-        public async Task<List<Customer>> GetAllActiveCustomers()
+
+        public async Task<List<CustomerVM>> GetAllActiveCustomers()
         {
-            return await _onedb.Customers.Include(x => x.Person).Where(x => x.IsDeleted == false && x.IsActive == true).ToListAsync();
+            return await _onedb.Customers.Include(x => x.Person).Where(x => x.IsDeleted == false && x.IsActive == true).Select(x => new CustomerVM
+            {
+                CustomerId = x.CustomerId,
+                FirstName = x.Person.FirstName,
+                LastName = x.Person.LastName,
+                Email = x.Person.Email
+            }).ToListAsync();
         }
 
 

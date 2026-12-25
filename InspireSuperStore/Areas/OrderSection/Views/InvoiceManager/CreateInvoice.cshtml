@@ -1348,10 +1348,10 @@
 	});
 
 	async function initializeSubUomsCache() {
-		let cachedData = localStorage.getItem('cached_sub_uoms');
-		if (cachedData) {
-			return JSON.parse(cachedData);
-		}
+		// let cachedData = localStorage.getItem('cached_sub_uoms');
+		// if (cachedData) {
+		// 	return JSON.parse(cachedData);
+		// }
 		try {
 			var res = await Utility.RequestAjax('/AttributeManager/GetAllSubUom');
 			if (res) {
@@ -1405,11 +1405,26 @@
 	});
 
 	function updateRowTotal(row) {
-		let qty = parseFloat(row.find('.lineqty').val()) || 0;
-		let unitPrice = parseFloat(row.find('.currentPrice').val()) || 0;
+		const $row = $(row);
+		const $qtyInput = $row.find('.lineqty');
+
+		const minQty = parseFloat($qtyInput.attr('min')) || 1;
+		const rawQty = parseFloat($qtyInput.val());
+
+		let qty = Number.isNaN(rawQty) || rawQty < minQty ? minQty : rawQty;
+
+		// Sync the clamped value back to the input if it was negative, zero, or invalid
+		if ($qtyInput.val() !== '' && parseFloat($qtyInput.val()) !== qty) {
+			$qtyInput.val(qty);
+		}
+
+		let unitPrice = parseFloat($row.find('.currentPrice').val()) || 0;
+		if (unitPrice < 0) {
+			unitPrice = 0;
+		}
 
 		let taxRate = 0;
-		let $taxPercent = row.find('.taxPercent');
+		let $taxPercent = $row.find('.taxPercent');
 		if ($taxPercent.length > 0) {
 			taxRate = parseFloat($taxPercent.text()) || 0;
 		}
@@ -1418,11 +1433,11 @@
 		let taxAmount = (lineAmount * taxRate) / 100;
 		let total = lineAmount + taxAmount;
 
-		let $taxAmount = row.find('.taxAmount');
+		let $taxAmount = $row.find('.taxAmount');
 		if ($taxAmount.length > 0) {
 			$taxAmount.text(taxAmount.toFixed(2));
 		}
-		row.find('.lineTotal').text(total.toFixed(2));
+		$row.find('.lineTotal').text(total.toFixed(2));
 
 		setTotalPrice();
 	}
@@ -1512,4 +1527,32 @@
 		let factor = conversionFactor > 0 ? conversionFactor : 1;
 		return unitPrice / factor;
 	}
+	$(document).on('input change', '.lineqty', function() {
+		const $input = $(this);
+		const raw = $input.val();
+
+		// Allow temporarily blank while typing so backspace/selection isn't jarring
+		if (raw === '') return;
+
+		const min = parseInt($input.attr('min'), 10) || 1;
+		let val = parseInt(raw, 10);
+
+		if (Number.isNaN(val) || val < min) {
+			val = min;
+		}
+
+		if (String(val) !== raw) {
+			$input.val(val);
+		}
+	});
+
+	$(document).on('blur', '.lineqty', function() {
+		const $input = $(this);
+		const min = parseInt($input.attr('min'), 10) || 1;
+		const val = parseInt($input.val(), 10);
+
+		if (Number.isNaN(val) || val < min) {
+			$input.val(min);
+		}
+	});
 </script>

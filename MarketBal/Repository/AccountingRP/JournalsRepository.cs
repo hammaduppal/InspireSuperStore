@@ -1,4 +1,5 @@
-﻿using MainModels;
+﻿using Json.Schema.Generation.Intents;
+using MainModels;
 using MainModels.DTOModels;
 using MainModels.Models;
 using MainModels.Util;
@@ -29,7 +30,7 @@ namespace MarketBal.Repository.AccountingRP
             _accountsReceivableRepository = new AccountsReceivableRepository(_config, _onedb, _sessionService);
             _accountPayable = new AccountPayableRP(_config, _onedb, _sessionService);
         }
-        public async Task<int> AddInvoiceJournals(InvoiceMaster invoiceMaster, bool isCash, Customer customer, decimal cost)
+        public async Task<int> AddInvoiceJournals(InvoiceMaster invoiceMaster, bool isCash, Customer customer, decimal cost,decimal cashRecieved)
         {
             try
             {
@@ -53,7 +54,7 @@ namespace MarketBal.Repository.AccountingRP
                 // -----------------------------------------------------------
                 // 1️⃣  Customer Receivable OR Cash Account
                 // -----------------------------------------------------------
-                if (isCash)
+                if (invoiceMaster.PaymentStatusId==1)
                 {
                     // Cash Sale → Debit Cash
                     await _onedb.JournalLines.AddAsync(new JournalLine
@@ -68,8 +69,9 @@ namespace MarketBal.Repository.AccountingRP
                         ReferenceId = invoiceMaster.InvoiceMasterId
                     });
                 }
-                else
+                else if(invoiceMaster.PaymentStatusId==2)
                 {
+                   
                     // Credit Sale → Debit Accounts Receivable
                     await _onedb.JournalLines.AddAsync(new JournalLine
                     {
@@ -83,6 +85,23 @@ namespace MarketBal.Repository.AccountingRP
                         ReferenceId = invoiceMaster.InvoiceMasterId
                     });
                     await _accountsReceivableRepository.AddCreditSale(invoiceMaster, customer, journalEntry);
+                }
+                else if (invoiceMaster.PaymentStatusId==3)
+                {
+                    decimal creditamount = invoiceMaster.GrandTotal.Value - cashRecieved;
+                    // Credit Sale → Debit Accounts Receivable
+                    await _onedb.JournalLines.AddAsync(new JournalLine
+                    {
+                        JournalLineId = Guid.NewGuid(),
+                        JournalEntryId = journalEntry.JournalEntryId,
+                        CoaId = CoaAccounts.AccountsReceivable, // 🔸 your AR COA ID
+                        Description = "Accounts Receivable",
+                        Debit = invoiceMaster.GrandTotal,
+                        Credit = 0,
+                        ReferenceType = "Invoice",
+                        ReferenceId = invoiceMaster.InvoiceMasterId
+                    });
+                    await _accountsReceivableRepository.AddPartialPaidSale(invoiceMaster, customer, journalEntry,creditamount,cashRecieved);
                 }
 
                 // -----------------------------------------------------------

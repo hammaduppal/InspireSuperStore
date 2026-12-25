@@ -4,206 +4,574 @@
 	ViewData["Title"] = "ReceivablesCustomers";
 	Layout = "~/Views/Shared/_Layout.cshtml";
 	int count = 1;
+
+	var items = Model?.AccountReceiables ?? Enumerable.Empty<dynamic>();
+	var customerName = items.FirstOrDefault()?.CustomerName?.ToString() ?? "Customer";
+	var customerCode = items.FirstOrDefault()?.CustomerCode?.ToString() ?? "-";
+
+	decimal totalAmount = items.Sum(x => (decimal?)x.Amount ?? 0m);
+	decimal totalReceived = items.Sum(x => (decimal?)x.ReceivedAmount ?? 0m);
+	decimal totalBalance = items.Sum(x => (decimal?)x.Balance ?? 0m);
 }
 
-<div class="page-header page-header-light">
-	<div class="page-header-content header-elements-md-inline">
-
-		<div class="d-flex">
-			<div class="breadcrumb">
-				<a href="/" class="breadcrumb-item"><i class="icon-home2 mr-2"></i> Home</a>
-				<a href="/Accounting/Receivables" class="breadcrumb-item"> Receivables</a>
-
-				<span class="breadcrumb-item active">Customer Receiveable</span>
+<div class="page-header page-header-light border-bottom-0">
+	<div class="page-header-content header-elements-md-inline py-3">
+		<div class="d-flex align-items-center">
+			<div class="mr-3 rounded-circle p-2 d-flex align-items-center justify-content-center shadow-sm" style="width: 48px; height: 48px; background-color: rgba(63, 81, 181, 0.12); border: 1px solid rgba(63, 81, 181, 0.25);">
+				<i class="icon-user-check text-indigo font-size-xl"></i>
 			</div>
-
-			<a href="#" class="header-elements-toggle text-default d-md-none"><i class="icon-more"></i></a>
-		</div>
-	</div>
-
-
-</div>
-
-<!-- Content area -->
-<div class="content">
-
-	<!-- Invoice archive -->
-	<div class="card shadow-5">
-		<div class="card-header header-elements-inline">
-			<h5 class="card-title">Customer Receiveable</h5>
-			<div class="header-elements">
-
-				<div class="header-elements d-none">
-					<div class="d-flex justify-content-center">
-					
-					</div>
+			<div>
+				<h4 class="font-weight-extrabold mb-1" style="letter-spacing: -0.5px;">Customer Receivables</h4>
+				<div class="breadcrumb bg-transparent p-0 mb-0 font-size-sm">
+					<a href="/" class="breadcrumb-item text-muted"><i class="icon-home2 mr-1"></i> Home</a>
+					<a href="/Accounting/Receivables" class="breadcrumb-item text-muted">Receivables</a>
+					<span class="breadcrumb-item active font-weight-semibold text-indigo">@customerName</span>
 				</div>
 			</div>
 		</div>
 
-		<table class="table table-lg invoice-archive">
-			<thead>
-				<tr>
-					<th>#</th>
-					<th>Customer Name</th>
-					<th>Customer Code</th>
-					<th>Status</th>
-					<th>Due Date</th>
-					<th>Total Amount</th>
-					<th>Total Received</th>
-					<th>Total Balance</th>
+		<a href="#" class="header-elements-toggle text-default d-md-none"><i class="icon-more"></i></a>
 
-					<th class="text-center">Actions</th>
-				</tr>
-			</thead>
-			<tbody>
-				@Html.AntiForgeryToken()
-				@foreach (var item in Model.AccountReceiables)
-				{
-
-					<tr class="bg-light">
-						<td>@count</td>
-						<td>
-							<h6 class="mb-0">
-								@item.CustomerName
-							</h6>
-						</td>
-						<td>
-							@item.CustomerCode
-						</td>
-						<td>
-							@item.Status
-
-						</td>
-						<td>
-							@item?.DueDate
-						</td>
-						<td>
-							<h6 class="mb-0 font-weight-bold">@item?.Amount </h6>
-						</td>
-						<td>
-							<h6 class="mb-0 font-weight-bold">
-								<input data-customerid="@item?.CustomerId"
-									   data-receivableentry="@item.Arid"
-									   type="number"
-									   step="0.01"
-									   class="form-control receivedAmount"
-									   min="0" />
-							</h6>
-						</td>
-						<td class="balance-cell"><h6 class="mb-0 font-weight-bold">@item?.Balance</h6></td>
-
-						<td class="text-center">
-							<div class="list-icons list-icons-extended">
-							@* 	<a href="/Accounting/ReceivablesCustomers?CustomerId=@item?.CustomerId" class="list-icons-item"><i class="icon-file-plus"></i></a>
-								<a href="/Accounting/ReceiveCash?CustomerId=@item?.CustomerId" class="list-icons-item"><i class="mi-attach-money"></i></a> *@
-								<button type="button" class="btn btn-sm btn-primary btn-receive"
-										data-receivableentry="@item.Arid"
-										data-customerid="@item.CustomerId">
-									Receive
-								</button>
-
-							</div>
-						</td>
-					</tr>
-
-
-				}
-			</tbody>
-		</table>
+		<div class="header-elements d-none d-md-block mt-2 mt-md-0">
+			<a href="/Accounting/Receivables" class="btn btn-light border rounded-pill px-4 font-weight-semibold mr-2">
+				<i class="icon-arrow-left8 mr-1"></i> All Customers
+			</a>
+			@if (totalBalance > 0)
+			{
+				<button type="button" id="btnOpenBulkReceive" class="btn bg-primary btn-labeled btn-labeled-left rounded-pill px-4 font-weight-semibold shadow-sm">
+					<b><i class="icon-coins"></i></b> Receive Lump Sum
+				</button>
+			}
+		</div>
 	</div>
-	<!-- /invoice archive -->
+</div>
 
+<div class="content pt-2">
+	<!-- Alert / Message Box -->
+	<div id="arMessageBox" class="alert alert-dismissible fade show d-none shadow-sm" role="alert">
+		<span id="arMessageText"></span>
+		<button type="button" class="close" data-dismiss="alert" aria-label="Close">
+			<span>&times;</span>
+		</button>
+	</div>
+
+	<!-- Summary KPI strip -->
+	<div class="row">
+		<div class="col-sm-6 col-xl-3">
+			<div class="card border-0 shadow-sm rounded-lg mb-3" style="border-left: 3px solid #3F51B5 !important;">
+				<div class="card-body py-3">
+					<span class="text-muted font-size-xs text-uppercase font-weight-semibold">Customer</span>
+					<h6 class="font-weight-bold mb-0 mt-1 text-dark text-truncate">@customerName</h6>
+					<span class="badge badge-light text-muted font-size-xs mt-1">@customerCode</span>
+				</div>
+			</div>
+		</div>
+		<div class="col-sm-6 col-xl-3">
+			<div class="card border-0 shadow-sm rounded-lg mb-3" style="border-left: 3px solid #2196F3 !important;">
+				<div class="card-body py-3">
+					<span class="text-muted font-size-xs text-uppercase font-weight-semibold">Total Invoiced</span>
+					<h5 class="font-weight-bold mb-0 mt-1 text-primary">@totalAmount.ToString("N2")</h5>
+				</div>
+			</div>
+		</div>
+		<div class="col-sm-6 col-xl-3">
+			<div class="card border-0 shadow-sm rounded-lg mb-3" style="border-left: 3px solid #4CAF50 !important;">
+				<div class="card-body py-3">
+					<span class="text-muted font-size-xs text-uppercase font-weight-semibold">Total Received</span>
+					<h5 id="summaryReceived" class="font-weight-bold mb-0 mt-1 text-success">@totalReceived.ToString("N2")</h5>
+				</div>
+			</div>
+		</div>
+		<div class="col-sm-6 col-xl-3">
+			<div class="card border-0 shadow-sm rounded-lg mb-3" style="border-left: 3px solid #FF9800 !important;">
+				<div class="card-body py-3">
+					<span class="text-muted font-size-xs text-uppercase font-weight-semibold">Outstanding Balance</span>
+					<h5 id="summaryBalance" class="font-weight-bold mb-0 mt-1 text-danger">@totalBalance.ToString("N2")</h5>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Invoice-wise Receivable Table -->
+	<div class="card border-0 shadow-lg rounded-xl overflow-hidden theme-color" style="backdrop-filter: blur(10px); border-top: 3px solid #3F51B5 !important;">
+		<div class="card-header bg-transparent header-elements-inline py-3 border-bottom">
+			<div class="d-flex align-items-center">
+				<span class="badge badge-primary badge-pill mr-2 px-2 py-1 font-size-xs">@items.Count()</span>
+				<h6 class="card-title font-weight-bold mb-0">Open &amp; Historical Invoices</h6>
+			</div>
+			<div class="header-elements">
+				<span class="badge badge-flat border-indigo text-indigo font-size-xs rounded-pill px-2 mr-2">Invoice-Wise Ledger</span>
+				<div class="list-icons">
+					<a class="list-icons-item" data-action="collapse"></a>
+					<a class="list-icons-item" data-action="reload"></a>
+				</div>
+			</div>
+		</div>
+
+		<div class="card-body p-0">
+			@Html.AntiForgeryToken()
+			<div class="table-responsive">
+				<table id="receivableInvoicesTable" class="table table-hover text-nowrap mb-0 invoice-archive">
+					<thead>
+						<tr class="text-uppercase font-size-xs text-muted border-bottom">
+							<th class="pl-3" style="width: 50px;">#</th>
+							<th>Invoice / AR Ref</th>
+							<th>Status</th>
+							<th>Due Date</th>
+							<th class="text-right">Total Amount</th>
+							<th class="text-right">Received</th>
+							<th class="text-right">Balance</th>
+							<th style="width: 210px;">Receive Amount</th>
+							<th class="text-center pr-3">Manage</th>
+						</tr>
+					</thead>
+					<tbody>
+						@if (!items.Any())
+						{
+							<tr>
+								<td colspan="9" class="text-center text-muted py-4">No receivable invoices found for this customer.</td>
+							</tr>
+						}
+						else
+						{
+							foreach (var item in items)
+							{
+								var status = item?.Status?.ToString() ?? "Pending";
+								decimal amount = (decimal?)item?.Amount ?? 0m;
+								decimal received = (decimal?)item?.ReceivedAmount ?? 0m;
+								decimal balance = (decimal?)item?.Balance ?? 0m;
+								bool isSettled = balance <= 0m || string.Equals(status, "Paid", StringComparison.OrdinalIgnoreCase);
+
+								string badgeClass = "border-warning text-warning";
+								string statusIcon = "icon-hour-glass2";
+								string rowAccent = "#FF9800";
+
+								if (isSettled)
+								{
+									badgeClass = "border-success text-success";
+									statusIcon = "icon-checkmark-circle";
+									rowAccent = "#4CAF50";
+								}
+								else if (string.Equals(status, "Partially Paid", StringComparison.OrdinalIgnoreCase))
+								{
+									badgeClass = "border-info text-info";
+									statusIcon = "icon-pie-chart7";
+									rowAccent = "#00BCD4";
+								}
+
+								<tr class="ar-row"
+									data-arid="@item.Arid"
+									data-customerid="@item.CustomerId"
+									data-invoiceno="@($"AR-{item.Arid}")"
+									data-balance="@balance"
+									style="border-left: 3px solid @rowAccent;">
+									<td class="pl-3 font-weight-semibold text-muted">@(count++)</td>
+									<td>
+										<div class="font-weight-bold text-dark">@($"AR-{item.Arid}")</div>
+										@if (!string.IsNullOrWhiteSpace(item?.Remarks?.ToString()))
+										{
+											<small class="text-muted d-block text-truncate" style="max-width: 200px;" title="@item.Remarks">@item.Remarks</small>
+										}
+									</td>
+									<td class="status-cell">
+										<span class="badge badge-flat @badgeClass rounded-pill px-2 py-1 font-size-xs font-weight-semibold">
+											<i class="@statusIcon mr-1 font-size-xs"></i> @status
+										</span>
+									</td>
+									<td>
+										<span class="text-muted font-size-xs">
+											<i class="icon-calendar2 mr-1"></i> @(item?.DueDate != null ? $"{item.DueDate:dd MMM yyyy}" : "-")
+										</span>
+									</td>
+									<td class="text-right font-weight-semibold amount-cell">@amount.ToString("N2")</td>
+									<td class="text-right text-success font-weight-semibold received-cell">@received.ToString("N2")</td>
+									<td class="text-right balance-cell">
+										<span class="font-weight-bold @(balance > 0 ? "text-danger" : "text-muted")">@balance.ToString("N2")</span>
+									</td>
+									<td>
+										@if (isSettled)
+										{
+											<span class="badge badge-light text-success">Settled</span>
+										}
+										else
+										{
+											<div class="input-group input-group-sm">
+												<input type="number"
+													   step="0.01"
+													   min="0.01"
+													   max="@balance"
+													   class="form-control receivedAmount text-right"
+													   placeholder="0.00" />
+												<div class="input-group-append">
+													<button type="button" class="btn btn-outline-secondary btn-fill-full" title="Fill full balance">Full</button>
+												</div>
+											</div>
+										}
+									</td>
+									<td class="text-center pr-3">
+										<div class="d-inline-flex align-items-center">
+											@if (!isSettled)
+											{
+												<button type="button"
+														class="btn btn-outline-primary btn-icon btn-sm rounded-circle mr-1 btn-receive-quick"
+														title="Quick Receive (uses row amount)">
+													<i class="icon-checkmark4"></i>
+												</button>
+												<button type="button"
+														class="btn btn-outline-indigo btn-icon btn-sm rounded-circle btn-open-receive-modal"
+														title="Receive with Method, Date &amp; Note">
+													<i class="icon-file-plus"></i>
+												</button>
+											}
+											else
+											{
+												<span class="text-muted font-size-xs">Paid</span>
+											}
+										</div>
+									</td>
+								</tr>
+							}
+						}
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</div>
+</div>
+
+<!-- Receive Payment Modal (includes Method, Date, Reference & Note) -->
+<div class="modal fade" id="receivePaymentModal" tabindex="-1" role="dialog" aria-labelledby="receivePaymentModalLabel" aria-hidden="true">
+	<div class="modal-dialog modal-dialog-centered" role="document">
+		<div class="modal-content border-0 shadow-lg rounded-xl">
+			<div class="modal-header border-bottom">
+				<h5 class="modal-title font-weight-bold" id="receivePaymentModalLabel">Record Payment</h5>
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<span>&times;</span>
+				</button>
+			</div>
+			<div class="modal-body">
+				<input type="hidden" id="modalArId" />
+				<input type="hidden" id="modalCustomerId" />
+
+				<div class="d-flex justify-content-between bg-light rounded p-2 mb-3">
+					<div>
+						<small class="text-muted d-block">Invoice / Ref</small>
+						<strong id="modalInvoiceLabel">-</strong>
+					</div>
+					<div class="text-right">
+						<small class="text-muted d-block">Open Balance</small>
+						<strong id="modalBalanceLabel" class="text-danger">0.00</strong>
+					</div>
+				</div>
+
+				<div class="form-row">
+					<div class="form-group col-sm-6">
+						<label class="font-weight-semibold">Amount <span class="text-danger">*</span></label>
+						<input type="number" step="0.01" min="0.01" id="modalAmount" class="form-control" required />
+					</div>
+					<div class="form-group col-sm-6">
+						<label class="font-weight-semibold">Payment Method <span class="text-danger">*</span></label>
+						<select id="modalPaymentMethod" class="form-control">
+							<option value="Cash">Cash</option>
+							<option value="Bank Transfer">Bank Transfer</option>
+							<option value="Card">Card</option>
+							<option value="Cheque">Cheque</option>
+						</select>
+					</div>
+				</div>
+
+				<div class="form-row">
+					<div class="form-group col-sm-6">
+						<label class="font-weight-semibold">Payment Date</label>
+						<input type="date" id="modalPaymentDate" class="form-control" value="@DateTime.Today.ToString("yyyy-MM-dd")" />
+					</div>
+					<div class="form-group col-sm-6">
+						<label class="font-weight-semibold">Reference / Cheque #</label>
+						<input type="text" id="modalReferenceNo" class="form-control" placeholder="Optional" />
+					</div>
+				</div>
+
+				<div class="form-group mb-0">
+					<label class="font-weight-semibold">Note / Remarks</label>
+					<textarea id="modalNote" rows="2" class="form-control" placeholder="Add receipt note, bank slip details, or customer remark..."></textarea>
+				</div>
+			</div>
+			<div class="modal-footer border-top">
+				<button type="button" class="btn btn-light rounded-pill px-3" data-dismiss="modal">Cancel</button>
+				<button type="button" id="btnConfirmReceivePayment" class="btn bg-primary rounded-pill px-4 font-weight-semibold">
+					Save Payment
+				</button>
+			</div>
+		</div>
+	</div>
+</div>
+
+<!-- Lump Sum FIFO Allocation Modal -->
+<div class="modal fade" id="bulkReceiveModal" tabindex="-1" role="dialog" aria-hidden="true">
+	<div class="modal-dialog modal-dialog-centered" role="document">
+		<div class="modal-content border-0 shadow-lg rounded-xl">
+			<div class="modal-header border-bottom">
+				<h5 class="modal-title font-weight-bold">Receive Lump Sum (Oldest Invoices First)</h5>
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<span>&times;</span>
+				</button>
+			</div>
+			<div class="modal-body">
+				<div class="form-group">
+					<label class="font-weight-semibold">Total Amount Received</label>
+					<input type="number" step="0.01" min="0.01" id="bulkAmount" class="form-control" placeholder="Enter lump sum" />
+					<small class="text-muted">Automatically distributes across unpaid invoices in table order.</small>
+				</div>
+				<div class="form-group">
+					<label class="font-weight-semibold">Payment Method</label>
+					<select id="bulkPaymentMethod" class="form-control">
+						<option value="Cash">Cash</option>
+						<option value="Bank Transfer">Bank Transfer</option>
+						<option value="Card">Card</option>
+						<option value="Cheque">Cheque</option>
+					</select>
+				</div>
+				<div class="form-group mb-0">
+					<label class="font-weight-semibold">Note / Remarks</label>
+					<textarea id="bulkNote" rows="2" class="form-control" placeholder="Lump sum receipt note..."></textarea>
+				</div>
+			</div>
+			<div class="modal-footer border-top">
+				<button type="button" class="btn btn-light rounded-pill px-3" data-dismiss="modal">Cancel</button>
+				<button type="button" id="btnApplyBulkPayment" class="btn bg-primary rounded-pill px-4 font-weight-semibold">
+					Apply Allocation
+				</button>
+			</div>
+		</div>
+	</div>
 </div>
 
 <script>
-	$(function () {
-		// helper: get antiforgery token value
-		function getAntiForgeryToken() {
-			// look for hidden input generated by @Html.AntiForgeryToken()
+	$(function() {
+		function showMessage(type, text) {
+			var $box = $('#arMessageBox');
+			$box.removeClass('d-none alert-success alert-warning alert-danger alert-info')
+				.addClass('alert-' + type);
+			$('#arMessageText').text(text);
+		}
+
+		function getToken() {
 			return $('input[name="__RequestVerificationToken"]').val();
 		}
 
-		// click handler on Receive button
-		$(document).on('click', '.btn-receive', function (e) {
-			e.preventDefault();
-			var $btn = $(this);
-			var $row = $btn.closest('tr');
+		function recalculateSummary() {
+			var totalReceived = 0;
+			var totalBalance = 0;
+			$('tr.ar-row').each(function() {
+				var rec = parseFloat($(this).find('.received-cell').text().replace(/[^0-9.\-]/g, '')) || 0;
+				var bal = parseFloat($(this).find('.balance-cell').text().replace(/[^0-9.\-]/g, '')) || 0;
+				totalReceived += rec;
+				totalBalance += bal;
+			});
+			$('#summaryReceived').text(totalReceived.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+			$('#summaryBalance').text(totalBalance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+		}
 
-			// read data
-			var arId = $btn.data('receivableentry') || $row.find('.receivedAmount').data('receivableentry');
-			var customerId = $btn.data('customerid') || $row.find('.receivedAmount').data('customerid');
-			var $input = $row.find('.receivedAmount');
-			var rawAmount = $input.val();
-			var amount = parseFloat(rawAmount);
-
-			// basic validation
-			if (!arId) { alert('AR id missing'); return; }
-			if (!customerId) { alert('Customer id missing'); return; }
-			if (isNaN(amount) || amount <= 0) { alert('Enter a valid positive amount'); $input.focus(); return; }
-
-			// Optionally check that amount isn't greater than balance (or allow overpay depending on your rules)
-			var balanceText = $row.find('.balance-cell').text().trim();
-			var currentBalance = parseFloat(balanceText.replace(/[^0-9\.\-]/g, '')) || 0;
-			if (amount > currentBalance) {
-				if (!confirm('Amount is greater than outstanding balance. Apply anyway?')) return;
+		// Clamp negative/invalid inputs while typing
+		$(document).on('input change', '.receivedAmount', function() {
+			var $el = $(this);
+			var raw = $el.val();
+			if (raw === '') return;
+			var val = parseFloat(raw);
+			var max = parseFloat($el.attr('max'));
+			if (isNaN(val) || val < 0) {
+				$el.val('');
+			} else if (!isNaN(max) && val > max) {
+				$el.val(max.toFixed(2));
 			}
+		});
 
-			// UI feedback: disable button while processing
-			$btn.prop('disabled', true).text('Processing…');
+		// Fill full balance
+		$(document).on('click', '.btn-fill-full', function() {
+			var $row = $(this).closest('tr.ar-row');
+			var bal = parseFloat($row.data('balance')) || 0;
+			$row.find('.receivedAmount').val(bal.toFixed(2)).trigger('change');
+		});
 
-			var token = getAntiForgeryToken();
-			debugger
+		function submitPayment(payload, $row, onDone) {
+			payload.__RequestVerificationToken = getToken();
 
 			$.ajax({
-				url: '/Accounting/ReceivePayment',   // change this to your real controller/action route
+				url: '/Accounting/ReceivePayment',
 				type: 'POST',
-				data: {
-					__RequestVerificationToken: token,
-					arId: arId,
-					customerId: customerId,
-					amount: amount
-				},
-				success: function (res) {
+				data: payload,
+				success: function(res) {
 					if (res && res.success) {
-						// update balance & status & received amount (server should return updated values)
-						if (res.newBalance !== undefined) {
-							$row.find('.balance-cell').html('<h6 class="mb-0 font-weight-bold">' + parseFloat(res.newBalance).toFixed(2) + '</h6>');
-						}
-						if (res.status) {
-							$row.find('.status-cell').text(res.status);
-						}
-						if (res.receivedAmount !== undefined) {
-							// optionally update amount-cell or another column if you track total received on list
-							$row.find('.amount-cell').html('<h6 class="mb-0 font-weight-bold">' + parseFloat(res.totalAmount).toFixed(2) + '</h6>');
+						var newBalance = res.newBalance !== undefined ? parseFloat(res.newBalance) : 0;
+						var newReceived = res.receivedAmount !== undefined ? parseFloat(res.receivedAmount) : null;
+						var statusText = res.status || (newBalance <= 0 ? 'Paid' : 'Partially Paid');
+
+						$row.attr('data-balance', newBalance).data('balance', newBalance);
+						$row.find('.balance-cell').html(
+							'<span class="font-weight-bold ' + (newBalance > 0 ? 'text-danger' : 'text-muted') + '">' +
+							newBalance.toFixed(2) + '</span>'
+						);
+
+						if (newReceived !== null && !isNaN(newReceived)) {
+							$row.find('.received-cell').text(newReceived.toFixed(2));
 						}
 
-						// clear input
-						$input.val('');
-						// success UI
-						$btn.removeClass('btn-primary').addClass('btn-success').text('Saved');
-						setTimeout(function () {
-							$btn.prop('disabled', false).removeClass('btn-success').addClass('btn-primary').text('Receive');
-						}, 900);
+						var badgeClass = newBalance <= 0
+							? 'border-success text-success'
+							: 'border-info text-info';
+						var iconClass = newBalance <= 0 ? 'icon-checkmark-circle' : 'icon-pie-chart7';
+						$row.find('.status-cell').html(
+							'<span class="badge badge-flat ' + badgeClass + ' rounded-pill px-2 py-1 font-size-xs font-weight-semibold">' +
+							'<i class="' + iconClass + ' mr-1 font-size-xs"></i> ' + statusText + '</span>'
+						);
+
+						$row.find('.receivedAmount').val('').attr('max', Math.max(0, newBalance));
+						recalculateSummary();
+						showMessage('success', res.message || 'Payment recorded successfully.');
 					} else {
-						alert(res && res.message ? res.message : 'Failed to save payment');
-						$btn.prop('disabled', false).text('Receive');
+						showMessage('danger', (res && res.message) || 'Failed to save payment.');
 					}
 				},
-				error: function (xhr, status, err) {
-					console.error(err);
-					alert('Error saving payment: ' + (err || status));
-					$btn.prop('disabled', false).text('Receive');
+				error: function(xhr) {
+					showMessage('danger', 'Error saving payment (' + xhr.status + '). Please retry.');
+				},
+				complete: function() {
+					if (typeof onDone === 'function') onDone();
 				}
+			});
+		}
+
+		// Quick row receive
+		$(document).on('click', '.btn-receive-quick', function() {
+			var $btn = $(this);
+			var $row = $btn.closest('tr.ar-row');
+			var $input = $row.find('.receivedAmount');
+			var amount = parseFloat($input.val());
+			var balance = parseFloat($row.data('balance')) || 0;
+
+			if (isNaN(amount) || amount <= 0) {
+				showMessage('warning', 'Enter a positive amount or click the receipt icon to add a note & payment method.');
+				$input.focus();
+				return;
+			}
+			if (amount > balance) {
+				showMessage('warning', 'Amount cannot exceed the invoice open balance (' + balance.toFixed(2) + ').');
+				return;
+			}
+
+			$btn.prop('disabled', true);
+			submitPayment({
+				arId: $row.data('arid'),
+				customerId: $row.data('customerid'),
+				amount: amount,
+				paymentMethod: 'Cash',
+				paymentDate: new Date().toISOString().slice(0, 10),
+				note: ''
+			}, $row, function() {
+				$btn.prop('disabled', false);
 			});
 		});
 
-		// Optional: support Enter key inside input to trigger button
-		$(document).on('keypress', '.receivedAmount', function (e) {
-			if (e.which === 13) { // Enter
-				$(this).closest('tr').find('.btn-receive').trigger('click');
-				return false;
+		// Open modal with note, payment method, date, ref
+		$(document).on('click', '.btn-open-receive-modal', function() {
+			var $row = $(this).closest('tr.ar-row');
+			var balance = parseFloat($row.data('balance')) || 0;
+			var rowAmt = parseFloat($row.find('.receivedAmount').val());
+
+			$('#modalArId').val($row.data('arid'));
+			$('#modalCustomerId').val($row.data('customerid'));
+			$('#modalInvoiceLabel').text($row.data('invoiceno'));
+			$('#modalBalanceLabel').text(balance.toFixed(2));
+			$('#modalAmount').attr('max', balance).val(!isNaN(rowAmt) && rowAmt > 0 ? rowAmt.toFixed(2) : balance.toFixed(2));
+			$('#modalReferenceNo').val('');
+			$('#modalNote').val('');
+			$('#receivePaymentModal').data('targetRow', $row).modal('show');
+		});
+
+		$('#btnConfirmReceivePayment').on('click', function() {
+			var $btn = $(this);
+			var $row = $('#receivePaymentModal').data('targetRow');
+			var amount = parseFloat($('#modalAmount').val());
+			var balance = parseFloat($row.data('balance')) || 0;
+
+			if (isNaN(amount) || amount <= 0) {
+				showMessage('warning', 'Please enter a valid payment amount.');
+				return;
 			}
+			if (amount > balance) {
+				showMessage('warning', 'Payment exceeds open balance (' + balance.toFixed(2) + ').');
+				return;
+			}
+
+			$btn.prop('disabled', true).text('Saving...');
+			submitPayment({
+				arId: $('#modalArId').val(),
+				customerId: $('#modalCustomerId').val(),
+				amount: amount,
+				paymentMethod: $('#modalPaymentMethod').val(),
+				paymentDate: $('#modalPaymentDate').val(),
+				referenceNo: $('#modalReferenceNo').val().trim(),
+				note: $('#modalNote').val().trim()
+			}, $row, function() {
+				$btn.prop('disabled', false).text('Save Payment');
+				$('#receivePaymentModal').modal('hide');
+			});
+		});
+
+		// Lump sum FIFO allocation
+		$('#btnOpenBulkReceive').on('click', function() {
+			$('#bulkAmount').val('');
+			$('#bulkNote').val('');
+			$('#bulkReceiveModal').modal('show');
+		});
+
+		$('#btnApplyBulkPayment').on('click', function() {
+			var remaining = parseFloat($('#bulkAmount').val());
+			if (isNaN(remaining) || remaining <= 0) {
+				showMessage('warning', 'Enter a valid lump sum amount.');
+				return;
+			}
+
+			var method = $('#bulkPaymentMethod').val();
+			var note = $('#bulkNote').val().trim();
+			var queue = [];
+
+			$('tr.ar-row').each(function() {
+				if (remaining <= 0) return;
+				var $row = $(this);
+				var bal = parseFloat($row.data('balance')) || 0;
+				if (bal > 0) {
+					var alloc = Math.min(bal, remaining);
+					remaining = +(remaining - alloc).toFixed(2);
+					queue.push({ $row: $row, amount: alloc });
+				}
+			});
+
+			if (!queue.length) {
+				showMessage('info', 'No open balances to allocate.');
+				return;
+			}
+
+			var $btn = $(this).prop('disabled', true).text('Applying...');
+			var idx = 0;
+
+			function next() {
+				if (idx >= queue.length) {
+					$btn.prop('disabled', false).text('Apply Allocation');
+					$('#bulkReceiveModal').modal('hide');
+					return;
+				}
+				var item = queue[idx++];
+				submitPayment({
+					arId: item.$row.data('arid'),
+					customerId: item.$row.data('customerid'),
+					amount: item.amount,
+					paymentMethod: method,
+					paymentDate: new Date().toISOString().slice(0, 10),
+					note: note ? note + ' (FIFO lump sum)' : 'FIFO lump sum'
+				}, item.$row, next);
+			}
+			next();
 		});
 	});
 </script>

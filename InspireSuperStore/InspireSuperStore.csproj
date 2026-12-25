@@ -14,6 +14,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Content Remove="Areas\AccountingArea\Views\CustomerStatements.cshtml" />
     <Content Remove="Areas\AdminArea\Views\AdminPanel\StartupSettings.cshtml" />
     <Content Remove="wwwroot\chrome-win.zip" />
   </ItemGroup>

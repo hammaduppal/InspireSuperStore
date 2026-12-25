@@ -186,7 +186,7 @@
                                                 </a>
                                             }
 
-                                            @if (item.PaymentStatusId == 1 || item.PaymentStatusId == 3)
+                                            @if (item.PaymentStatusId == 1 || item.PaymentStatusId == 3 || item.PaymentStatusId == 2)
                                             {
                                                 <a href="/InvoiceManager/CancelInvoice"
                                                    data-invoiceId="@item.InvoiceMasterId"

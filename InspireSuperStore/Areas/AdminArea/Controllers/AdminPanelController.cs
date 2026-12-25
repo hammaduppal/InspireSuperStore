@@ -560,6 +560,7 @@ namespace InspireSuperStore.Areas.AdminArea.Controllers
         {
             return Ok(await _adminPanel.Customers());
         }
+        
         public async Task<IActionResult> GetCustomerById(CustomerVM model)
         {
             return Ok(await _adminPanel.Customers(model.CustomerId));

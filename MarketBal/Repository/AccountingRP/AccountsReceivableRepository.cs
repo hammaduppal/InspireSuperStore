@@ -44,6 +44,26 @@ namespace MarketBal.Repository.AccountingRP
             await _onedb.AccountReceivables.AddAsync(ar);
             return await _onedb.SaveChangesAsync();
         }
+        public async Task<int> AddPartialPaidSale(InvoiceMaster invoiceMaster, Customer customer, JournalEntry journalEntry, decimal receivableAmount, decimal recievedAmount)
+        {
+            var ar = new AccountReceivable
+            {
+                Arid = Guid.NewGuid(),
+                CustomerId = customer.CustomerId,
+                InvoiceId = invoiceMaster.InvoiceMasterId,
+                JournalEntryId = journalEntry.JournalEntryId,
+                Amount = invoiceMaster.GrandTotal.Value,     // Full invoice amount
+                ReceivedAmount = recievedAmount,                    // None received yet
+                Balance = receivableAmount,    // Customer owes this much
+                DueDate = DateTime.Now.AddDays(10),       // Optional, if you track credit terms
+                Status = AppConstants.PaymentStatus.PartiallyPaid.ToString(),
+                BranchId = _sessionService.SessionUser.Person.Branch.BranchId,
+                CreatedBy = _sessionService.SessionUser.Id,
+                CreatedAt = DateTime.UtcNow
+            };
+            await _onedb.AccountReceivables.AddAsync(ar);
+            return await _onedb.SaveChangesAsync();
+        }
         public async Task<int> ReverseCreditSale(InvoiceMaster invoice, JournalEntry reversalEntry)
         {
             // 1️⃣ Fetch the original A/R entry
@@ -113,7 +133,7 @@ namespace MarketBal.Repository.AccountingRP
 
         public async Task<List<AccountReceivableVM>> ReceivablebyCustomer(Guid customerId)
         {
-            return await _onedb.AccountReceivables.Where(x => x.CustomerId == customerId && x.Status != AppConstants.PaymentStatus.Paid.ToString()).Select(x => new AccountReceivableVM
+            return await _onedb.AccountReceivables.Where(x => x.CustomerId == customerId && x.Status != AppConstants.PaymentStatus.Paid.ToString() && x.Status!=AppConstants.PaymentStatus.Cancelled.ToString()).Select(x => new AccountReceivableVM
             {
                 Arid = x.Arid,
                 CustomerId = x.CustomerId,

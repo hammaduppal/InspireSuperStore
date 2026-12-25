@@ -1,0 +1,473 @@
+﻿@using MainModels.DTOModels
+
+@model PagesViewModel
+@{
+    ViewData["Title"] = "Customer Statements";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+}
+
+<div class="page-header page-header-light">
+    <div class="page-header-content header-elements-md-inline">
+        <div class="page-title d-flex">
+            <h4><i class="icon-file-text2 mr-2 text-indigo-600"></i> <span class="font-weight-semibold">Customer Statements</span></h4>
+        </div>
+        <div class="header-elements d-flex align-items-center no-print">
+           @*  <a asp-action="CashInvoices" asp-controller="Sales" class="btn btn-outline-secondary btn-sm mr-2">
+                <i class="icon-cash3 mr-1"></i> Cash Invoice History
+            </a> *@
+            <button type="button" id="btnPrintStatement" class="btn btn-outline-indigo btn-sm mr-2" disabled>
+                <i class="icon-printer mr-1"></i> Print
+            </button>
+            <button type="button" id="btnExportCsv" class="btn btn-indigo btn-sm" disabled>
+                <i class="icon-file-excel mr-1"></i> Export CSV
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="content">
+    @Html.AntiForgeryToken()
+
+    <div class="card border-left-indigo no-print">
+        <div class="card-body">
+            <div class="row align-items-end">
+                <div class="col-md-4 form-group">
+                    <label for="customerSelect" class="font-weight-semibold">Active Customer</label>
+                    <select id="customerSelect" class="form-control select2-customer">
+                        <option value="">-- Select Customer --</option>
+                        @if (Model?.Customers != null)
+                        {
+                            foreach (var c in Model.Customers)
+                            {
+                                var fullName = $"{c.FirstName} {c.LastName}".Trim();
+                                <option value="@c.CustomerId">@fullName (@c.Email)</option>
+                            }
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-2 form-group">
+                    <label for="fromDate" class="font-weight-semibold">From Date</label>
+                    <input type="date" id="fromDate" class="form-control" />
+                </div>
+
+                <div class="col-md-2 form-group">
+                    <label for="toDate" class="font-weight-semibold">To Date</label>
+                    <input type="date" id="toDate" class="form-control" />
+                </div>
+
+                <div class="col-md-2 form-group">
+                    <div class="custom-control custom-checkbox mb-2">
+                        <input type="checkbox" class="custom-control-input" id="includeCashSales" />
+                        <label class="custom-control-label" for="includeCashSales">Cash invoices</label>
+                    </div>
+                    <div class="custom-control custom-checkbox">
+                        <input type="checkbox" class="custom-control-input" id="includeVoided" />
+                        <label class="custom-control-label" for="includeVoided">Show voided</label>
+                    </div>
+                </div>
+
+                <div class="col-md-2 form-group d-flex">
+                    <button type="button" id="btnLoadStatement" class="btn btn-primary btn-block mr-1">
+                        <i class="icon-search4 mr-1"></i> Load
+                    </button>
+                    <button type="button" id="btnResetStatement" class="btn btn-light border" title="Reset">
+                        <i class="icon-reset"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="statementEmptyState" class="card">
+        <div class="card-body text-center py-5">
+            <i class="icon-users4 icon-3x text-muted mb-3 d-block"></i>
+            <h5 class="font-weight-semibold text-dark">Select a customer and click Load</h5>
+            <p class="text-muted mb-0">Credit invoices, payments, and voids</p>
+        </div>
+    </div>
+
+    <div id="statementWorkspace" style="display:none;">
+        <div class="row mb-3">
+            <div class="col-sm-6 col-xl-3 mb-2">
+                <div class="card card-body py-3">
+                    <div class="text-uppercase font-size-xs text-muted font-weight-semibold">Opening Balance</div>
+                    <div class="h4 font-weight-bold mb-0 mt-1" id="kpiOpening">0.00</div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3 mb-2">
+                <div class="card card-body py-3">
+                    <div class="text-uppercase font-size-xs text-muted font-weight-semibold">Total Invoiced (Debit)</div>
+                    <div class="h4 font-weight-bold text-primary mb-0 mt-1" id="kpiDebits">0.00</div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3 mb-2">
+                <div class="card card-body py-3">
+                    <div class="text-uppercase font-size-xs text-muted font-weight-semibold">Total Paid / Credited</div>
+                    <div class="h4 font-weight-bold text-success mb-0 mt-1" id="kpiCredits">0.00</div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3 mb-2">
+                <div class="card card-body py-3">
+                    <div class="text-uppercase font-size-xs text-muted font-weight-semibold">Balance Due</div>
+                    <div class="h4 font-weight-bold text-danger mb-0 mt-1" id="kpiClosing">0.00</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header header-elements-inline bg-transparent">
+                <h6 class="card-title font-weight-semibold mb-0" id="statementCustomerTitle">Statement</h6>
+                <div class="header-elements no-print">
+                    @* <button type="button" class="btn btn-success btn-sm" id="btnOpenPaymentModal">
+                        <i class="icon-plus3 mr-1"></i> Receive Payment
+                    </button> *@
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0" id="statementTable">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Type</th>
+                            <th>Reference #</th>
+                            <th>Method / Details</th>
+                            <th class="text-right">Debit</th>
+                            <th class="text-right">Credit</th>
+                            <th class="text-right">Balance</th>
+                            <th class="text-center no-print">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="statementTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+    <script>
+        (function($, window) {
+            'use strict';
+
+            function notify(type, message) {
+                if (!window.Utility) {
+                    window.alert(message);
+                    return;
+                }
+
+                switch (type) {
+                    case 'success':
+                        if (typeof window.Utility.successMessage === 'function') {
+                            window.Utility.successMessage(message);
+                            return;
+                        }
+                        break;
+                    case 'info':
+                    case 'warning':
+                        if (typeof window.Utility.infoMessage === 'function') {
+                            window.Utility.infoMessage(message);
+                            return;
+                        }
+                        break;
+                    case 'error':
+                    default:
+                        if (typeof window.Utility.failMessage === 'function') {
+                            window.Utility.failMessage(message);
+                            return;
+                        }
+                        break;
+                }
+
+                window.alert(message);
+            }
+
+            function buildQueryString(params) {
+                const qs = new URLSearchParams();
+                Object.keys(params).forEach(function(key) {
+                    const val = params[key];
+                    if (val !== null && val !== undefined && val !== '') {
+                        qs.append(key, String(val));
+                    }
+                });
+                const str = qs.toString();
+                return str ? `?${str}` : '';
+            }
+
+            const StatementPage = {
+                endpoints: {
+                statementData: '/Accounting/CustomerStatementData',
+                    voidPayment: '@Url.Action("VoidPayment", "Accounting")',
+                    journalDetails: '@Url.Action("JournalDetails", "Accounting")'
+                },
+
+                init: function() {
+                    this.initSelect2();
+                    this.bindEvents();
+                },
+
+                initSelect2: function() {
+                    if ($.fn.select2) {
+                        $('.select2-customer').select2({
+                            width: '100%',
+                            allowClear: true,
+                            placeholder: 'Select a customer...'
+                        });
+                    }
+                },
+
+                bindEvents: function() {
+                    const self = this;
+
+                    $('#btnLoadStatement').on('click', async function() {
+                        await self.loadStatement();
+                    });
+
+                    $('#customerSelect, #includeCashSales, #includeVoided').on('change', async function() {
+                        if ($('#customerSelect').val()) {
+                            await self.loadStatement();
+                        }
+                    });
+
+                    $('#btnResetStatement').on('click', function() {
+                        $('#customerSelect').val(null).trigger('change');
+                        $('#fromDate, #toDate').val('');
+                        $('#includeCashSales, #includeVoided').prop('checked', false);
+                        $('#statementWorkspace').hide();
+                        $('#statementEmptyState').show();
+                        $('#btnPrintStatement, #btnExportCsv').prop('disabled', true);
+                    });
+
+                    $('#btnPrintStatement').on('click', function() {
+                        window.print();
+                    });
+
+                    $('#btnExportCsv').on('click', function() {
+                        self.exportCsv();
+                    });
+
+                    $('#statementTableBody').on('click', '.btn-void-payment', async function() {
+                        const paymentId = $(this).data('payment-id');
+                        await self.voidPayment(paymentId);
+                    });
+
+                    $('#btnOpenPaymentModal').on('click', function() {
+                        const customerId = $('#customerSelect').val();
+                        if (!customerId) {
+                            notify('info', 'Please select a customer first.');
+                            return;
+                        }
+                        $(document).trigger('statement:openPaymentModal', [customerId]);
+                    });
+                },
+
+                getFilters: function() {
+                    return {
+                        customerId: $('#customerSelect').val(),
+                        from: $('#fromDate').val() || '',
+                        to: $('#toDate').val() || '',
+                        includeCashSales: $('#includeCashSales').is(':checked'),
+                        includeVoided: $('#includeVoided').is(':checked')
+                    };
+                },
+
+                loadStatement: async function() {
+                    const filters = this.getFilters();
+                    if (!filters.customerId) {
+                        notify('info', 'Please select a customer first.');
+                        return;
+                    }
+
+                    const $btn = $('#btnLoadStatement').prop('disabled', true);
+                    try {
+                        const url = this.endpoints.statementData + buildQueryString(filters);
+                        const result = await Utility.RequestGetAjax(url);
+                        const payload = result && result.data ? result.data : result;
+
+                        if (!payload || payload.success === false) {
+                            notify('error', (payload && payload.message) || 'Failed to load statement.');
+                            return;
+                        }
+
+                        this.renderSummary(payload.summary || {});
+                        this.renderRows(payload.entries || []);
+                        $('#statementCustomerTitle').text($('#customerSelect option:selected').text().trim());
+                        $('#statementEmptyState').hide();
+                        $('#statementWorkspace').show();
+                        $('#btnPrintStatement, #btnExportCsv').prop('disabled', false);
+                    } catch (err) {
+                        console.error(err);
+                        notify('error', 'Error loading customer statement.');
+                    } finally {
+                        $btn.prop('disabled', false);
+                    }
+                },
+
+                voidPayment: async function(paymentId) {
+                    if (!paymentId) return;
+
+                    const reason = window.prompt('Reason for voiding this payment (optional):') ?? '';
+                    const token = $('input[name="__RequestVerificationToken"]').val();
+
+                    const formData = new FormData();
+                    formData.append('paymentId', paymentId);
+                    formData.append('reason', reason);
+                    if (token) {
+                        formData.append('__RequestVerificationToken', token);
+                    }
+
+                    try {
+                        const result = await Utility.RequestDataAjax({
+                            url: this.endpoints.voidPayment,
+                            data: formData
+                        });
+                        const payload = result && result.data ? result.data : result;
+
+                        if (payload && payload.success) {
+                            notify('success', payload.message || 'Payment voided.');
+                            await this.loadStatement();
+                        } else {
+                            notify('error', (payload && payload.message) || 'Could not void payment.');
+                        }
+                    } catch (err) {
+                        console.error(err);
+                        notify('error', 'Error occurred while voiding payment.');
+                    }
+                },
+
+                getEntryStyle: function(row) {
+                    const type = (row.entryType || '').trim();
+                    const isVoided = Boolean(row.isVoided);
+                    const debit = Number(row.debit || 0);
+                    const credit = Number(row.credit || 0);
+
+                    if (isVoided || type === 'Void') {
+                        return {
+                            rowClass: 'row-voided',
+                            badgeClass: 'badge-light text-danger border border-danger'
+                        };
+                    }
+                    if (type === 'Payment' || (credit > 0 && debit === 0)) {
+                        return {
+                            rowClass: 'row-credit',
+                            badgeClass: 'badge-light text-success border border-success'
+                        };
+                    }
+                    if (type === 'Cash Invoice') {
+                        return {
+                            rowClass: 'row-debit',
+                            badgeClass: 'badge-light text-info border border-info'
+                        };
+                    }
+                    return {
+                        rowClass: 'row-debit',
+                        badgeClass: 'badge-light text-primary border border-primary'
+                    };
+                },
+
+                formatMoney: function(val) {
+                    const num = Number(val || 0);
+                    return num.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                },
+
+                formatDate: function(iso) {
+                    if (!iso) return '-';
+                    const d = new Date(iso);
+                    return isNaN(d.getTime())
+                        ? iso
+                        : d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+                },
+
+                renderSummary: function(s) {
+                    $('#kpiOpening').text(this.formatMoney(s.openingBalance));
+                    $('#kpiDebits').text(this.formatMoney(s.totalDebits));
+                    $('#kpiCredits').text(this.formatMoney(s.totalCredits));
+
+                    const closing = Number(s.closingBalance || 0);
+                    $('#kpiClosing')
+                        .text(this.formatMoney(closing))
+                        .toggleClass('text-danger', closing > 0)
+                        .toggleClass('text-success', closing < 0)
+                        .toggleClass('text-dark', closing === 0);
+                },
+
+                renderRows: function(entries) {
+                    const $tbody = $('#statementTableBody').empty();
+                    if (!entries.length) {
+                        $tbody.append('<tr><td colspan="8" class="text-center text-muted py-4">No statement entries found.</td></tr>');
+                        return;
+                    }
+
+                    const self = this;
+                    entries.forEach(function(row) {
+                        const isVoided = Boolean(row.isVoided);
+                        const style = self.getEntryStyle(row);
+                        const voidBadge = isVoided ? '<span class="badge badge-danger ml-1">Voided</span>' : '';
+
+                        const journalBtn = row.journalEntryId
+                            ? `<a href="${self.endpoints.journalDetails}?id=${encodeURIComponent(row.journalEntryId)}" class="btn btn-outline-secondary btn-icon rounded-circle btn-sm" title="Journal"><i class="icon-book"></i></a>`
+                            : '';
+                        const voidBtn = (row.paymentId && !isVoided && row.entryType === 'Payment')
+                            ? `<button type="button" class="btn btn-outline-danger btn-icon rounded-circle btn-sm btn-void-payment ml-1" data-payment-id="${row.paymentId}" title="Void"><i class="icon-cross2"></i></button>`
+                            : '';
+
+                        const debit = Number(row.debit || 0);
+                        const credit = Number(row.credit || 0);
+
+                        const tr = `
+                                    <tr class="${style.rowClass}">
+                                        <td class="text-nowrap">${self.formatDate(row.entryDate)}</td>
+                                        <td>
+                                            <span class="badge badge-pill-soft ${style.badgeClass}">${self.escapeHtml(row.entryType || '')}</span>
+                                            ${voidBadge}
+                                        </td>
+                                        <td class="font-weight-semibold">${self.escapeHtml(row.referenceNo || '-')}</td>
+                                        <td>${row.paymentMethod ? `<span class="badge badge-light mr-1">${self.escapeHtml(row.paymentMethod)}</span>` : ''}${self.escapeHtml(row.description || '')}</td>
+                                        <td class="text-right font-weight-semibold">${debit > 0 ? self.formatMoney(debit) : '-'}</td>
+                                        <td class="text-right font-weight-semibold text-success">${credit > 0 ? self.formatMoney(credit) : '-'}</td>
+                                        <td class="text-right font-weight-bold">${self.formatMoney(row.runningBalance)}</td>
+                                        <td class="text-center text-nowrap no-print">${journalBtn}${voidBtn}</td>
+                                    </tr>`;
+                        $tbody.append(tr);
+                    });
+                },
+
+                exportCsv: function() {
+                    const lines = [];
+                    $('#statementTable tr').each(function() {
+                        const cols = [];
+                        $(this).find('th, td').each(function(idx) {
+                            if (idx === 7) return;
+                            const val = $(this).text().replace(/\s+/g, ' ').trim().replace(/"/g, '""');
+                            cols.push(`"${val}"`);
+                        });
+                        if (cols.length) lines.push(cols.join(','));
+                    });
+
+                    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `customer-statement-${$('#customerSelect').val() || 'export'}.csv`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                },
+
+                escapeHtml: function(str) {
+                    return String(str)
+                        .replace(/&/g, '&amp;')
+                        .replace(/</g, '&lt;')
+                        .replace(/>/g, '&gt;')
+                        .replace(/"/g, '&quot;');
+                }
+            };
+
+            $(function() {
+                StatementPage.init();
+            });
+        })(jQuery, window);
+    </script>

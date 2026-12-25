@@ -286,7 +286,7 @@ namespace MarketBal.Repository.InvoiceRP
                     }
                     else
                     {
-                        await _journalRepo.AddInvoiceJournals(invoiceMaster, isCashINvoice, customer, cost);
+                        await _journalRepo.AddInvoiceJournals(invoiceMaster, isCashINvoice, customer, cost,model.CashReceived);
                     }
 
                     // var tesla = await _journalRepo.AddInvoiceJournals(invoiceMaster, isCashINvoice, customer, cost);

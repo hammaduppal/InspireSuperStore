@@ -5,102 +5,206 @@
 	ViewData["Title"] = "Receivables";
 	Layout = "~/Views/Shared/_Layout.cshtml";
 	int count = 1;
+
+	var items = Model?.AccountReceiables ?? Enumerable.Empty<dynamic>();
+	decimal totalAmount = items.Sum(x => (decimal?)x.Amount ?? 0m);
+	decimal totalReceived = items.Sum(x => (decimal?)x.ReceivedAmount ?? 0m);
+	decimal totalBalance = items.Sum(x => (decimal?)x.Balance ?? 0m);
 }
 
-<div class="page-header page-header-light">
-	<div class="page-header-content header-elements-md-inline">
-
-		<div class="d-flex">
-			<div class="breadcrumb">
-				<a href="/" class="breadcrumb-item"><i class="icon-home2 mr-2"></i> Home</a>
-				<span class="breadcrumb-item active">Accounts Receiveable</span>
+<div class="page-header page-header-light border-bottom-0">
+	<div class="page-header-content header-elements-md-inline py-3">
+		<div class="d-flex align-items-center">
+			<div class="mr-3 rounded-circle p-2 d-flex align-items-center justify-content-center shadow-sm" style="width: 48px; height: 48px; background-color: rgba(63, 81, 181, 0.12); border: 1px solid rgba(63, 81, 181, 0.25);">
+				<i class="icon-coins text-indigo font-size-xl"></i>
 			</div>
-
-			<a href="#" class="header-elements-toggle text-default d-md-none"><i class="icon-more"></i></a>
-		</div>
-	</div>
-
-
-</div>
-
-<!-- Content area -->
-<div class="content">
-
-	<!-- Invoice archive -->
-	<div class="card shadow-5">
-		<div class="card-header header-elements-inline">
-			<h5 class="card-title">Receivables</h5>
-			<div class="header-elements">
-
-				<div class="header-elements d-none">
-					<div class="d-flex justify-content-center">
-						
-					</div>
+			<div>
+				<h4 class="font-weight-extrabold mb-1" style="letter-spacing: -0.5px;">Receivables</h4>
+				<div class="breadcrumb bg-transparent p-0 mb-0 font-size-sm">
+					<a href="/" class="breadcrumb-item text-muted"><i class="icon-home2 mr-1"></i> Home</a>
+					<span class="breadcrumb-item active font-weight-semibold text-indigo">Accounts Receivable</span>
 				</div>
 			</div>
 		</div>
 
-		<table class="table table-lg invoice-archive">
-			<thead>
-				<tr>
-					<th>#</th>
-					<th>Customer Name</th>
-					<th>Customer Code</th>
-					<th>Status</th>
-					<th>Due Date</th>
-					<th>Total Amount</th>
-					<th>Total Received</th>
-					<th>Total Balance</th>
+		<a href="#" class="header-elements-toggle text-default d-md-none"><i class="icon-more"></i></a>
 
-					<th class="text-center">Actions</th>
-				</tr>
-			</thead>
-			<tbody>
-
-				@foreach (var item in Model.AccountReceiables)
-				{
-					
-						<tr class="bg-light">
-							<td>@count</td>
-							<td>
-								<h6 class="mb-0">
-									@item.CustomerName
-								</h6>
-							</td>
-							<td>
-								@item.CustomerCode
-							</td>
-							<td>
-								@item.Status
-
-							</td>
-							<td>
-								@item?.DueDate
-							</td>
-							<td>
-								<h6 class="mb-0 font-weight-bold">@item?.Amount </h6>
-							</td>
-							<td>
-								<h6 class="mb-0 font-weight-bold">@item?.ReceivedAmount </h6>
-							</td>
-							<td>
-								<h6 class="mb-0 font-weight-bold">@item?.Balance </h6>
-							</td>
-							<td class="text-center">
-								<div class="list-icons list-icons-extended">
-								<a href="/Accounting/ReceivablesCustomers?CustomerId=@item?.CustomerId" class="list-icons-item"><i class="icon-file-plus"></i></a>
-
-
-								</div>
-							</td>
-						</tr>
-					
-					
-				}
-			</tbody>
-		</table>
+		<div class="header-elements d-none d-md-block mt-2 mt-md-0">
+			<a href="/Accounting/ReceivablesCustomers" class="btn bg-primary btn-labeled btn-labeled-left rounded-pill px-4 font-weight-semibold shadow-sm">
+				<b><i class="icon-user-plus"></i></b> Customer Ledger
+			</a>
+		</div>
 	</div>
-	<!-- /invoice archive -->
-
 </div>
-<!-- /content area -->
+
+<div class="content pt-2">
+	<!-- Summary strip -->
+	<div class="row">
+		<div class="col-sm-6 col-xl-4">
+			<div class="card border-0 shadow-sm rounded-lg mb-3" style="border-left: 3px solid #3F51B5 !important;">
+				<div class="card-body py-3 d-flex align-items-center justify-content-between">
+					<div>
+						<span class="text-muted font-size-xs text-uppercase font-weight-semibold">Total Receivable</span>
+						<h5 class="font-weight-bold mb-0 mt-1 text-dark">@totalAmount.ToString("N2")</h5>
+					</div>
+					<div class="rounded-circle d-flex align-items-center justify-content-center" style="width: 38px; height: 38px; background-color: rgba(63, 81, 181, 0.12);">
+						<i class="icon-file-text2 text-indigo"></i>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="col-sm-6 col-xl-4">
+			<div class="card border-0 shadow-sm rounded-lg mb-3" style="border-left: 3px solid #4CAF50 !important;">
+				<div class="card-body py-3 d-flex align-items-center justify-content-between">
+					<div>
+						<span class="text-muted font-size-xs text-uppercase font-weight-semibold">Total Received</span>
+						<h5 class="font-weight-bold mb-0 mt-1 text-success">@totalReceived.ToString("N2")</h5>
+					</div>
+					<div class="rounded-circle d-flex align-items-center justify-content-center" style="width: 38px; height: 38px; background-color: rgba(76, 175, 80, 0.12);">
+						<i class="icon-checkmark-circle text-success"></i>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="col-sm-12 col-xl-4">
+			<div class="card border-0 shadow-sm rounded-lg mb-3" style="border-left: 3px solid #FF9800 !important;">
+				<div class="card-body py-3 d-flex align-items-center justify-content-between">
+					<div>
+						<span class="text-muted font-size-xs text-uppercase font-weight-semibold">Outstanding Balance</span>
+						<h5 class="font-weight-bold mb-0 mt-1 text-warning">@totalBalance.ToString("N2")</h5>
+					</div>
+					<div class="rounded-circle d-flex align-items-center justify-content-center" style="width: 38px; height: 38px; background-color: rgba(255, 152, 0, 0.12);">
+						<i class="icon-hour-glass2 text-warning"></i>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Receivables directory -->
+	<div class="card border-0 shadow-lg rounded-xl overflow-hidden theme-color" style="backdrop-filter: blur(10px); border-top: 3px solid #3F51B5 !important;">
+		<div class="card-header bg-transparent header-elements-inline py-3 border-bottom">
+			<div class="d-flex align-items-center">
+				<span class="badge badge-primary badge-pill mr-2 px-2 py-1 font-size-xs">
+					@items.Count()
+				</span>
+				<h6 class="card-title font-weight-bold mb-0">Receivables Directory</h6>
+			</div>
+			<div class="header-elements">
+				<span class="badge badge-flat border-indigo text-indigo font-size-xs rounded-pill px-2 mr-2">Accounts Receivable</span>
+				<div class="list-icons">
+					<a class="list-icons-item" data-action="collapse"></a>
+					<a class="list-icons-item" data-action="reload"></a>
+				</div>
+			</div>
+		</div>
+
+		<div class="card-body p-0">
+			<div class="table-responsive">
+				<table id="receivablesTable" class="table table-hover text-nowrap mb-0 invoice-archive">
+					<thead>
+						<tr class="text-uppercase font-size-xs text-muted border-bottom">
+							<th class="pl-3" style="width: 50px;">#</th>
+							<th>Customer</th>
+							<th>Code</th>
+							<th>Status</th>
+							<th>Due Date</th>
+							<th class="text-right">Total Amount</th>
+							<th class="text-right">Received</th>
+							<th class="text-right">Balance</th>
+							<th class="text-center pr-3">Manage</th>
+						</tr>
+					</thead>
+					<tbody>
+						@if (!items.Any())
+						{
+							<tr>
+								<td colspan="9" class="text-center text-muted py-4">
+									No receivable records found.
+								</td>
+							</tr>
+						}
+						else
+						{
+							foreach (var item in items)
+							{
+								var status = item?.Status?.ToString() ?? "Pending";
+								var balance = (decimal?)item?.Balance ?? 0m;
+
+								string badgeClass = "border-secondary text-secondary";
+								string statusIcon = "icon-primitive-dot";
+								string rowAccent = "transparent";
+
+								if (string.Equals(status, "Paid", StringComparison.OrdinalIgnoreCase))
+								{
+									badgeClass = "border-success text-success";
+									statusIcon = "icon-checkmark-circle";
+									rowAccent = "#4CAF50";
+								}
+								else if (string.Equals(status, "Partially Paid", StringComparison.OrdinalIgnoreCase))
+								{
+									badgeClass = "border-info text-info";
+									statusIcon = "icon-pie-chart7";
+									rowAccent = "#00BCD4";
+								}
+								else if (balance > 0)
+								{
+									badgeClass = "border-warning text-warning";
+									statusIcon = "icon-hour-glass2";
+									rowAccent = "#FF9800";
+								}
+
+								<tr style="border-left: 3px solid @rowAccent;">
+									<td class="pl-3 font-weight-semibold text-muted">@(count++)</td>
+									<td>
+										<div class="d-flex align-items-center">
+											<div class="rounded-circle d-flex align-items-center justify-content-center mr-2 font-weight-bold text-primary font-size-xs" style="width: 30px; height: 30px; background-color: rgba(33, 150, 243, 0.12);">
+												<i class="icon-user"></i>
+											</div>
+											<span class="font-weight-semibold text-dark">@item?.CustomerName</span>
+										</div>
+									</td>
+									<td>
+										<span class="badge badge-light text-muted font-size-xs px-2 py-1">
+											@(item?.CustomerCode ?? "-")
+										</span>
+									</td>
+									<td>
+										<span class="badge badge-flat @badgeClass rounded-pill px-2 py-1 font-size-xs font-weight-semibold">
+											<i class="@statusIcon mr-1 font-size-xs"></i> @status
+										</span>
+									</td>
+									<td>
+										<span class="text-muted font-size-xs">
+											<i class="icon-calendar2 mr-1"></i> @(item?.DueDate != null ? $"{item.DueDate:dd MMM yyyy}" : "-")
+										</span>
+									</td>
+									<td class="text-right font-weight-semibold">
+										@(((decimal?)item?.Amount ?? 0m).ToString("N2"))
+									</td>
+									<td class="text-right text-success font-weight-semibold">
+										@(((decimal?)item?.ReceivedAmount ?? 0m).ToString("N2"))
+									</td>
+									<td class="text-right">
+										<span class="font-weight-bold font-size-base @(balance > 0 ? "text-danger" : "text-primary")">
+											@balance.ToString("N2")
+										</span>
+									</td>
+									<td class="text-center pr-3">
+										<div class="d-inline-flex align-items-center">
+											<a href="/Accounting/ReceivablesCustomers?CustomerId=@item?.CustomerId"
+											   class="btn btn-outline-primary btn-icon btn-sm rounded-circle"
+											   title="Record / View Receivables">
+												<i class="icon-file-plus"></i>
+											</a>
+										</div>
+									</td>
+								</tr>
+							}
+						}
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</div>
+</div>

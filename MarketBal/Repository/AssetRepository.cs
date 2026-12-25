@@ -48,12 +48,16 @@ namespace MarketBal.Repository
         }
         public async Task<List<PaymentStatusVM>> PaymentStatuses()
         {
-            return await _onedb.PaymentStatuses.Where(x => x.IsActive == true).Select(x => new PaymentStatusVM
-            {
-                PaymentStatusId = x.PaymentStatusId,
-                Name = x.Name,
+            var allowedStatuses = new[] { "Paid", "Pending", "Partially Paid" };
 
-            }).ToListAsync();
+            return await _onedb.PaymentStatuses
+                .Where(x => x.IsActive == true && allowedStatuses.Contains(x.Name))
+                .Select(x => new PaymentStatusVM
+                {
+                    PaymentStatusId = x.PaymentStatusId,
+                    Name = x.Name
+                })
+                .ToListAsync();
         }
     }
 }

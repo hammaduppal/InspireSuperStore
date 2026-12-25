@@ -530,6 +530,19 @@ const Utility = {
             console.error("AJAX error:", error);
             return null;
         }
+    },
+    RequestGetAjax: async function (url, data = null) {
+        try {
+            const response = await $.ajax({
+                url: url,
+                type: 'GET',
+                data: data || undefined
+            });
+            return response;
+        } catch (error) {
+            console.error("AJAX GET error:", error);
+            return null;
+        }
     }
 
 };
